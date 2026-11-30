@@ -60,11 +60,10 @@ Follow `tasks.md` strictly in order (T01 → T36). Tick each box when it's done 
       - (2) make the 3-career comparison the core, with per-group permutation importance ("what drives pay for teachers vs developers");
       - (3) add the salary residual (over/under-paid) as a satisfaction feature, plus degree–job match `OCEDRLP`.
     - Never combine the targets into one "success" score.
-- Student ID: **TBD** (needed for the report and the zip name).
+- Student ID: **17920** (report cover/header; zip = `MLDA.CW1.17920.zip`).
 - GitHub repo: https://github.com/MuzaffarNurillaew/ml (remote is SSH; `main` tracks `origin/main`). Streamlit Cloud URL: **TBD.**
 - Repo initialised and pushed on 30 Nov 2026. MIT LICENSE already exists (from GitHub). Never backdate commits.
-- `.venv` uses Python 3.14 and currently has only pandas, numpy, matplotlib, seaborn, and jupyter. **No sklearn or streamlit yet.**
-- **Python version:** switch to **3.12** (`.python-version` + `requires-python = ">=3.12"`) so Streamlit Community Cloud and all the wheels work without trouble. Do this first.
+- Env (T01 done 30 Nov): Python 3.12 via uv; all deps in `pyproject.toml` + `uv.lock`; `requirements.txt` exported.
 
 ## Target layout (keep it flat)
 
@@ -87,6 +86,8 @@ README.md  LICENSE (MIT)  pyproject.toml  uv.lock  requirements.txt  Dockerfile
 `src/pipeline.py` is the single source of truth. The notebook and the app both import it, so there is no duplicated logic.
 
 ## Tooling and commands (shell is fish)
+
+**The student loves `Makefile`: every command lives in `Makefile` (`make help`). When a new recurring command appears, add a target there; prefer `make <target>` in docs/README.** Build system = uv (`pyproject.toml` + `uv.lock`).
 
 ```fish
 uv python pin 3.12

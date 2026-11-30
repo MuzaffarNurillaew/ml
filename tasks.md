@@ -10,9 +10,9 @@ Deadline **Fri 4 Dec 2026**. Plan: Mon 30 Nov setup + data + EDA · Tue 1 Dec pr
 
 ## Phase 0: Setup (Mon 30 Nov)
 
-- [ ] **T01: Python environment.** Pin Python 3.12, `uv add` the deps (pandas, numpy, matplotlib, seaborn, scikit-learn, streamlit, joblib, jupyter, jupytext, openpyxl), `uv add --dev pypandoc-binary`, export `requirements.txt`.
+- [x] **T01: Python environment.** Pin Python 3.12, `uv add` the deps (pandas, numpy, matplotlib, seaborn, scikit-learn, streamlit, joblib, jupyter, jupytext, openpyxl), `uv add --dev pypandoc-binary`, export `requirements.txt`.
   Done when: `uv run python -c "import sklearn, streamlit"` works, and `uv.lock` + `requirements.txt` exist. [Reproducibility 5]
-- [ ] **T02: Repo basics.** ~~Branch rename, LICENSE, .gitignore~~ (done 30 Nov; the LICENSE came from GitHub). Remaining: README skeleton (title, dataset, setup).
+- [x] **T02: Repo basics.** ~~Branch rename, LICENSE, .gitignore~~ (done 30 Nov; the LICENSE came from GitHub). README skeleton + `Makefile` (all commands) done 30 Nov.
   Done when: `git status` is clean after the commit. `Initial project setup: uv env, lockfile, licence, README`
 - [x] **T03 👤: GitHub repo.** Done 30 Nov: https://github.com/MuzaffarNurillaew/ml, pushed over SSH. The student picks the name and visibility (public is needed for the free Streamlit Cloud tier). Claude creates it with `gh` and pushes.
   Done when: the repo URL is in `CLAUDE.md` and the first commit is visible on GitHub.
