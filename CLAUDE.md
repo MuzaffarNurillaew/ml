@@ -1,0 +1,147 @@
+# CLAUDE.md — MLDA CW1 (6COSC017C-n)
+
+Individual ML coursework, 50% of the module. **Deadline: Fri 4 Dec 2026.** There is very little time.
+Full spec: `cw_spec.md` (same file as `resources/md/ML Coursework 2026-2027_new_template.md`).
+
+## How to work here
+
+- **Speed and simplicity first.** Get a working end-to-end version, then improve it. No over-engineering, no abstractions "for later", no extra features beyond the rubric.
+- **Aim at the marking scheme** (table below). Every hour should go to something that earns marks.
+- **The student has to defend everything in a viva.** Write plain, readable sklearn/pandas code in the style of the seminar notebooks (`resources/org/seminars/`). Avoid clever tricks the student couldn't explain. Add short comments where the reasoning matters.
+- **Every step needs a justification** (why this plot, why this imputation, why this metric). Put a 1–3 sentence markdown cell in the notebook explaining it. The report reuses these explanations.
+- Use only lecture topics (`resources/md/Week *.md`): EDA, preprocessing, LinReg/LogReg, KNN, Naive Bayes, SVM, Decision Trees, ensembles (RF/GBM), clustering, imbalanced data (SMOTE, class weights), and simple ANN (MLP). Cite lecture terms in the justifications.
+- Commit often with meaningful messages (see Git below). **Never backdate commits or fake history.**
+- Ask the user only for things that are genuinely theirs to decide (dataset choice, student ID, repo URL). Default everything else.
+
+## Hard constraints from the spec
+
+- Dataset: public, **NOT from Kaggle**, with enough rows/features. The student must reserve it on the module Discussions forum (topic + URL) before using it. Good fast sources: UCI ML Repository (`ucimlrepo` package), OpenML (`sklearn.datasets.fetch_openml`), government open data portals.
+- The solution must not copy an existing online solution (an exact copy = 0 marks). Pick a less common dataset/target and do our own analysis.
+- At least **3 ML models**, hyperparameter tuning, and evaluation on a **held-out test set**.
+- Report: Times New Roman/Arial 12, single-spaced, A4. Cover page with **student ID, module title, marker (Ruslan Isaev)**. **No student name anywhere**, ID on every page, a table of contents, page numbers, Harvard referencing.
+- Submission zip: `MLDA.CW1.<ID>.zip` (no leading zeros) containing the report, the notebook, and the dataset.
+
+## Task plan
+
+Follow `tasks.md` strictly in order (T01 → T36). Tick each box when it's done and commit with the message given there. Don't skip ahead.
+
+## Current state / decisions
+
+- Dataset: **chosen 29 Nov 2026: NSF NCSES National Survey of College Graduates (NSCG) 2023 public-use file.** Comparison and rejected options are in `shortlist.md`.
+  - URL: https://ncses.nsf.gov/822/assets/0/files/college_grads_2023.zip (64 MB). Listing page: https://ncses.nsf.gov/explore-data/microdata/national-survey-college-graduates. Public-use US federal data; cite NCSES (Harvard style).
+  - The zip contains `pcg23Public/epcg23.csv` (94,606 rows × 548 cols), the `Dpcg23.xlsx` dictionary (needs `openpyxl`) and `Ppcg23.pdf`, the codebook with value labels. Stored in `data/raw/college_grads_2023.zip` (committed: 64 MB, under GitHub's 100 MB limit). It is unzipped to `data/raw/pcg23Public/`, which is gitignored because the CSV is 144 MB; `load_data()` must unzip it if it is missing, or read it via `zipfile`.
+  - Read everything as `dtype=str`, then convert. `L` = logical skip (not working: 14,806 rows). `SALARY` 9999998 = skip.
+  - **Topic:** "Programming vs business vs teaching: what drives pay and job satisfaction among US graduates?"
+  - **Targets:** (1) regression on `SALARY`; (2) binary classification `JOBSATIS == '1'` (very satisfied, 43.9% of 79,800 workers).
+  - **Career groups (from `N3OCPR`):**
+    - programming: 110590 software devs, 640530 programmers, 110510/110520/110550/110580/110610
+    - teaching: 7325x0 + 632530/632540 (pre-college)
+    - business: 71xxxx managers + 72xxxx finance/management-related + 621420
+    - all others: "other"
+  - **Verified stats (n, % very satisfied, median salary):**
+    - programming: 7,824, 43.6%, $130k
+    - business: 13,162, 48.5%, $120k
+    - teaching: 4,313, 37.7%, $61k
+  - **Leakage:** exclude the `SAT*` facet items (SATSAL, SATADV, …) and `FAC*` job-importance items from the satisfaction model, and anything salary-derived from the salary model.
+  - **Originality twist:** compare pay drivers vs satisfaction drivers across the 3 careers. Originality check (29 Nov): **low–medium risk**.
+    - **Closest:** github.com/RishiNatarajan6932/What_Drives_Career_Sucess uses the same `epcg23.csv`, but combines SALARY+JOBSATIS+SUPWK into one composite "success" score; it has no models and no occupation comparison.
+    - **Cite (salary ML):** "Explainable salary forecasting for recent college graduates", Knowledge-Based Systems 2026, doi:10.1016/j.knosys.2026.116810. Uses NSCG 2003–2019, recent graduates only, RF/XGB.
+    - **Cite (satisfaction by occupation):** Payseno (2018), CU Boulder thesis. NSCG 2010/13, logit per occupation.
+    - **Must-do twists:**
+      - (1) use survey weights `WTSURVY` (sample_weight + weighted estimates);
+      - (2) make the 3-career comparison the core, with per-group permutation importance ("what drives pay for teachers vs developers");
+      - (3) add the salary residual (over/under-paid) as a satisfaction feature, plus degree–job match `OCEDRLP`.
+    - Never combine the targets into one "success" score.
+- Student ID: **TBD** (needed for the report and the zip name).
+- GitHub repo URL / Streamlit Cloud URL: **TBD.**
+- The git repo has no commits yet and the local branch is `master` (rename it to `main`).
+- `.venv` uses Python 3.14 and currently has only pandas, numpy, matplotlib, seaborn, and jupyter. **No sklearn or streamlit yet.**
+- **Python version:** switch to **3.12** (`.python-version` + `requires-python = ">=3.12"`) so Streamlit Community Cloud and all the wheels work without trouble. Do this first.
+
+## Target layout (keep it flat)
+
+```
+data/raw/            # downloaded dataset (committed; small, and it goes in the zip anyway)
+notebooks/cw1.py     # jupytext "percent" source, which is what gets edited
+notebooks/cw1.ipynb  # generated + executed notebook (submitted)
+src/pipeline.py      # shared: load_data(), clean(), build_preprocessor(), MODELS, evaluate()
+models/              # joblib-saved fitted pipelines + metrics.json (used by the app)
+app/Home.py          # Streamlit entry point
+app/pages/1_Data_Exploration.py
+app/pages/2_Preprocessing.py
+app/pages/3_Training.py
+app/pages/4_Evaluation.py   # dashboard: metric table, confusion matrix/ROC or residuals, feature importance
+app/pages/5_Predict.py      # inference form
+report/report.md     # report draft, converted to .docx
+README.md  LICENSE (MIT)  pyproject.toml  uv.lock  requirements.txt  Dockerfile
+```
+
+`src/pipeline.py` is the single source of truth. The notebook and the app both import it, so there is no duplicated logic.
+
+## Tooling and commands (shell is fish)
+
+```fish
+uv python pin 3.12
+uv add pandas numpy matplotlib seaborn scikit-learn streamlit joblib jupyter jupytext ucimlrepo imbalanced-learn
+uv add --dev pypandoc-binary          # gives us pandoc for md -> docx
+uv export --no-hashes --no-dev -o requirements.txt   # re-run after every dependency change
+
+# Notebook: edit notebooks/cw1.py, then build and execute it
+uv run jupytext --to ipynb notebooks/cw1.py
+uv run jupyter nbconvert --to notebook --execute --inplace notebooks/cw1.ipynb
+
+# App
+uv run streamlit run app/Home.py
+
+# Report draft -> docx (the student finishes cover page/TOC/page numbers/ID header in Word)
+uv run python -c "import pypandoc; pypandoc.convert_file('report/report.md','docx',outputfile='report/report.docx',extra_args=['--toc'])"
+```
+
+- Always run the notebook end to end after changes. It must execute cleanly from a fresh kernel.
+- Use a fixed `RANDOM_STATE = 42` everywhere for reproducibility.
+- In notebook outputs, save figures with `plt.savefig("report/figures/<name>.png", dpi=150, bbox_inches="tight")` so the report can reuse them.
+
+## ML recipe (default, adapt to the dataset)
+
+1. **Load**: from the URL/`ucimlrepo` with a local cache in `data/raw/`. If you use 2 sources, join them correctly and explain the join key (5 marks for loading).
+2. **EDA**: `shape`, `dtypes`, `info`, `describe()` (+ variance/std explicitly), missing-value table, target distribution, histograms, boxplots, a **correlation heatmap**, scatter/pairplots for the top features. Each one comes with a "why + insight" markdown cell.
+3. **Preparation**: remove duplicates, **fix error data** (impossible values, wrong types, bad category labels). Show at least one concrete example. Handle missing values (imputation inside the pipeline), handle outliers (IQR, justified), **feature engineering** (at least 1–2 meaningful derived features), encoding (OneHot), **scaling** (StandardScaler). Use a stratified train/test split (80/20). Do all fitting inside an sklearn `Pipeline`/`ColumnTransformer` to avoid leakage, and say so explicitly.
+4. **Models (3–4)**: a simple baseline (LogReg/LinReg), plus KNN or SVM, plus Decision Tree, plus Random Forest/Gradient Boosting. Tune each with `GridSearchCV` (5-fold stratified CV, small grids so it runs in minutes). Explain every tuned hyperparameter in one line.
+5. **Evaluation on the test set**: a comparison table like the spec's example.
+   - Classification: Accuracy, Precision, Recall (TPR), TNR, F1, ROC-AUC + confusion matrices + ROC curves. If the classes are imbalanced, focus on F1/recall/PR-AUC and use class_weight/SMOTE (Week 9).
+   - Regression: MAE, RMSE, R², residual plot.
+   - Justify the primary metric with the business cost of errors, then pick the final model (metric + interpretability + speed trade-off).
+6. **Save** the best pipelines with `joblib` into `models/` plus `models/metrics.json`. The app loads these and can also retrain with user-chosen hyperparameters (small data only).
+
+## Streamlit app (10 marks: working link 2, clean 3, dashboard 5)
+
+- Multi-page via `app/pages/`. Use `st.cache_data` for the data and `st.cache_resource` for the models.
+- Pages: Exploration (filters, histograms, correlation heatmap), Preprocessing (toggles for imputation/scaling/outlier removal with a before/after view), Training (pick model + hyperparameters via sliders, train, show CV score), Evaluation dashboard (metrics table, plots, model comparison), Predict (input form → prediction + probability).
+- Deploy on Streamlit Community Cloud from the GitHub repo (main file `app/Home.py`, Python 3.12). Put the live link in README and the report.
+- Paths must be relative to the repo root (`Path(__file__).resolve().parents[1]`) so the app works when deployed.
+
+## Git, README, reproducibility (15 marks total)
+
+- Commit after each milestone: env setup → data load → EDA → preprocessing → models → evaluation → app → deploy → report. Make the messages descriptive (e.g. `Add EDA: distributions, correlation heatmap, outlier boxplots`).
+- Add an MIT `LICENSE`.
+- README: project summary, dataset + licence + URL, setup (`uv sync` **and** `pip install -r requirements.txt`), how to run the notebook and the app, live app link, structure.
+- Reproducibility: `uv.lock` (native locking, 3 marks) + `requirements.txt` (2 marks). A minimal `Dockerfile` (python:3.12-slim, install requirements, `streamlit run app/Home.py`) is a cheap bonus.
+- `.gitignore`: add `.ipynb_checkpoints/`, `.vscode/`, `docs/codemie/`, `report/*.docx`, `__pycache__/`. Don't commit `resources/` (course materials), so add it to `.gitignore` too.
+
+## Report (35 marks), drafted in `report/report.md`
+
+Sections A–E as in the spec, ~marks: Intro 5, EDA 5, Prep 3, Modelling 17, Conclusion 5. **Modelling carries half of the report marks**, so spend the words there: how each algorithm works, its assumptions/biases (LO2), why it fits this data, what each hyperparameter does and why that grid, why these metrics, and why the final model wins. Conclusion: findings, interpretation, limitations, future work, **ethics** (bias, privacy, misuse). Use Harvard references (dataset, sklearn, the original paper(s) behind the algorithms). Include the app and repo links. Never put the student's name in it.
+
+## Mark-maximizing checklist
+
+- [ ] Dataset chosen (non-Kaggle) and reserved on the forum
+- [ ] Data loaded (+ join if multi-source)
+- [ ] Stats summary, correlation matrix, ≥3 other plot types, each justified
+- [ ] Missing values, scaling, error correction, feature engineering, train/test split, each visible and justified
+- [ ] ≥3 models + GridSearchCV
+- [ ] Test-set comparison table + plots + final model choice
+- [ ] Multi-page Streamlit app deployed, link works, evaluation dashboard
+- [ ] Commits throughout, README, MIT licence
+- [ ] requirements.txt + uv.lock (+ Dockerfile)
+- [ ] Report: cover (ID, module, marker), TOC, page numbers, ID on every page, Harvard refs, no name
+- [ ] `MLDA.CW1.<ID>.zip` = report + notebook + dataset

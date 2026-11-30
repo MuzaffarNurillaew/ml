@@ -1,0 +1,24 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Large raw files (>10 MB) kept local only, re-downloaded from NSF:
+# https://ncses.nsf.gov/822/assets/0/files/college_grads_2023.zip
+data/raw/college_grads_2023.zip
+data/raw/pcg23Public/epcg23.csv
+data/raw/pcg23Public/epcg23.sas7bdat
+data/raw/pcg23Public/EPCG23.DAT
+
+# Editor / notebook / local-only
+.ipynb_checkpoints/
+.vscode/
+docs/codemie/
+resources/
+report/*.docx
