@@ -12,14 +12,14 @@ Deadline **Fri 4 Dec 2026**. Plan: Mon 30 Nov setup + data + EDA · Tue 1 Dec pr
 
 - [ ] **T01: Python environment.** Pin Python 3.12, `uv add` the deps (pandas, numpy, matplotlib, seaborn, scikit-learn, streamlit, joblib, jupyter, jupytext, openpyxl), `uv add --dev pypandoc-binary`, export `requirements.txt`.
   Done when: `uv run python -c "import sklearn, streamlit"` works, and `uv.lock` + `requirements.txt` exist. [Reproducibility 5]
-- [ ] **T02: Repo basics.** Rename branch `master` → `main`, add an MIT `LICENSE` (holder: student ID, not name), a README skeleton (title, dataset, setup), and finish `.gitignore`.
+- [ ] **T02: Repo basics.** ~~Branch rename, LICENSE, .gitignore~~ (done 30 Nov; the LICENSE came from GitHub). Remaining: README skeleton (title, dataset, setup).
   Done when: `git status` is clean after the commit. `Initial project setup: uv env, lockfile, licence, README`
-- [ ] **T03 👤: GitHub repo.** The student picks the name and visibility (public is needed for the free Streamlit Cloud tier). Claude creates it with `gh` and pushes.
+- [x] **T03 👤: GitHub repo.** Done 30 Nov: https://github.com/MuzaffarNurillaew/ml, pushed over SSH. The student picks the name and visibility (public is needed for the free Streamlit Cloud tier). Claude creates it with `gh` and pushes.
   Done when: the repo URL is in `CLAUDE.md` and the first commit is visible on GitHub.
 
 ## Phase 1: Data load (Mon 30 Nov) [Data load 5]
 
-- [ ] **T04: `src/pipeline.py: load_data()`.** Unzip `data/raw/college_grads_2023.zip` if `pcg23Public/` is missing, read `epcg23.csv` with `dtype=str`, and keep a chosen list of ~30 relevant columns (targets, occupation, degree, employer, demographics, hours, weights). Add a `CAREER` mapping from `N3OCPR` and readable label dicts for the key codes (taken from `Ppcg23.pdf`).
+- [ ] **T04: `src/pipeline.py: load_data()`.** Download the zip from the NSF URL if it is missing (it's gitignored), unzip it if `pcg23Public/` is missing, read `epcg23.csv` with `dtype=str`, and keep a chosen list of ~30 relevant columns (targets, occupation, degree, employer, demographics, hours, weights). Add a `CAREER` mapping from `N3OCPR` and readable label dicts for the key codes (reuse the existing `src/codebook.py`).
   Done when: `load_data()` returns about 94.6k rows with the selected columns.
 - [ ] **T05: Notebook skeleton.** `notebooks/cw1.py` (jupytext percent format) with headings A–F that match the spec, plus section A: load the data, describe its source/licence/survey design, and a column glossary table.
   Done when: the notebook builds and executes. `Add data loading and notebook skeleton`
@@ -78,6 +78,6 @@ Deadline **Fri 4 Dec 2026**. Plan: Mon 30 Nov setup + data + EDA · Tue 1 Dec pr
 ## Phase 8: Polish and submit (Fri 4 Dec)
 
 - [ ] **T33: Final reproducibility pass.** Fresh `uv sync`, re-execute the notebook from a clean kernel, re-export `requirements.txt`, and finish the README (setup via uv **and** pip, how to run the notebook and app, live link, structure). `Finalise README and reproducibility`
-- [ ] **T34: Build the zip.** `MLDA.CW1.<ID>.zip` (no leading zeros) = report + `cw1.ipynb` + dataset zip. Check its size and contents.
+- [ ] **T34: Build the zip.** `MLDA.CW1.<ID>.zip` (no leading zeros) = report + `cw1.ipynb` + dataset zip + `src/` + `requirements.txt` (so the notebook can run). ⚠ Check the intranet upload size limit (the dataset zip alone is 64 MB). If it's too big, ship a trimmed CSV of the used columns instead.
 - [ ] **T35: Viva cheat sheet.** One page: the pipeline in 5 steps, why each model, each hyperparameter, why these metrics, the key numbers, limitations, likely questions + answers.
 - [ ] **T36 👤: Submit.** Anti-plagiarism check, upload to intranet.wiut.uz, confirm the app link still works.

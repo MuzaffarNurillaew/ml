@@ -25,11 +25,19 @@ Full spec: `cw_spec.md` (same file as `resources/md/ML Coursework 2026-2027_new_
 
 Follow `tasks.md` strictly in order (T01 → T36). Tick each box when it's done and commit with the message given there. Don't skip ahead.
 
+## Session rules (learned so far)
+
+- Scratch work goes in `/home/muzaffar/tmp`, not `/tmp` (WSL restarts wipe `/tmp`).
+- Git: push over SSH (`origin` = git@github.com:MuzaffarNurillaew/ml.git). `gh` is not installed. Commit messages: **no Co-Authored-By line**, and **never backdate** (the user agreed to honest dates).
+- Downloads from ncses.nsf.gov are slow and stall. Use `curl -C - -y 30 -Y 1000` in a retry loop.
+- Web search tools often return nothing here. Verify URLs with `curl -sIL`.
+
 ## Current state / decisions
 
 - Dataset: **chosen 29 Nov 2026: NSF NCSES National Survey of College Graduates (NSCG) 2023 public-use file.** Comparison and rejected options are in `shortlist.md`.
   - URL: https://ncses.nsf.gov/822/assets/0/files/college_grads_2023.zip (64 MB). Listing page: https://ncses.nsf.gov/explore-data/microdata/national-survey-college-graduates. Public-use US federal data; cite NCSES (Harvard style).
-  - The zip contains `pcg23Public/epcg23.csv` (94,606 rows × 548 cols), the `Dpcg23.xlsx` dictionary (needs `openpyxl`) and `Ppcg23.pdf`, the codebook with value labels. Stored in `data/raw/college_grads_2023.zip` (committed: 64 MB, under GitHub's 100 MB limit). It is unzipped to `data/raw/pcg23Public/`, which is gitignored because the CSV is 144 MB; `load_data()` must unzip it if it is missing, or read it via `zipfile`.
+  - The zip contains `pcg23Public/epcg23.csv` (94,606 rows × 548 cols), the `Dpcg23.xlsx` dictionary (needs `openpyxl`) and `Ppcg23.pdf`, the codebook with value labels. Stored locally in `data/raw/college_grads_2023.zip` and unzipped to `data/raw/pcg23Public/`. **The zip and the 3 big data files (epcg23.csv / .sas7bdat / .DAT) are gitignored**; only the small docs are committed. So `load_data()` must download the zip from the NSF URL if it is missing (this matters for fresh clones and Streamlit Cloud), unzip it, then read the CSV.
+  - `src/codebook.py` + `data/raw/codebook.csv` already exist (written by the student/another session): code → label parsing from `Dpcg23.xlsx` + `Ldpcg23.sps`. Reuse them; don't rewrite.
   - Read everything as `dtype=str`, then convert. `L` = logical skip (not working: 14,806 rows). `SALARY` 9999998 = skip.
   - **Topic:** "Programming vs business vs teaching: what drives pay and job satisfaction among US graduates?"
   - **Targets:** (1) regression on `SALARY`; (2) binary classification `JOBSATIS == '1'` (very satisfied, 43.9% of 79,800 workers).
@@ -53,8 +61,8 @@ Follow `tasks.md` strictly in order (T01 → T36). Tick each box when it's done 
       - (3) add the salary residual (over/under-paid) as a satisfaction feature, plus degree–job match `OCEDRLP`.
     - Never combine the targets into one "success" score.
 - Student ID: **TBD** (needed for the report and the zip name).
-- GitHub repo URL / Streamlit Cloud URL: **TBD.**
-- The git repo has no commits yet and the local branch is `master` (rename it to `main`).
+- GitHub repo: https://github.com/MuzaffarNurillaew/ml (remote is SSH; `main` tracks `origin/main`). Streamlit Cloud URL: **TBD.**
+- Repo initialised and pushed on 30 Nov 2026. MIT LICENSE already exists (from GitHub). Never backdate commits.
 - `.venv` uses Python 3.14 and currently has only pandas, numpy, matplotlib, seaborn, and jupyter. **No sklearn or streamlit yet.**
 - **Python version:** switch to **3.12** (`.python-version` + `requires-python = ">=3.12"`) so Streamlit Community Cloud and all the wheels work without trouble. Do this first.
 
