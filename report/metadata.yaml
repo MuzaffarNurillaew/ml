@@ -1,0 +1,8 @@
+# Cover page (pandoc title block). No student name anywhere (spec rule).
+title: "Programming vs Business vs Teaching: What Drives Pay and Job Satisfaction Among US Graduates?"
+subtitle: "6COSC017C-n Machine Learning and Data Analytics — Coursework 1"
+author:
+  - "Student ID: 17920"
+  - "Marker: Ruslan Isaev"
+date: "December 2026"
+toc-title: "Table of Contents"

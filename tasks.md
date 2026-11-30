@@ -69,11 +69,11 @@ Deadline **Fri 4 Dec 2026**. Plan: Mon 30 Nov setup + data + EDA · Tue 1 Dec pr
 
 ## Phase 7: Report (Thu 3 Dec) [Report 35]
 
-- [ ] **T28: Draft A Introduction + B EDA** in `report/report.md`: the business case (the student's own career dilemma → a general question), dataset origin, licence, survey design; EDA with figures and justifications.
+- [ ] **T28: Draft A Introduction + B EDA** in `report/1-introduction.md` + `report/2-eda.md`: the business case (the student's own career dilemma → a general question), dataset origin, licence, survey design; EDA with figures and justifications.
 - [ ] **T29: Draft C Preparation + D Modelling.** D is 17 marks: for each algorithm, how it works, its assumptions/biases, why it fits; every hyperparameter + grid; why these metrics; the comparison tables; the final model rationale.
 - [ ] **T30: Draft E Conclusion + references.** Findings, interpretation, limitations (cross-sectional data, self-reported answers, US only, survey design), future work, ethics (career-advice bias, demographic fairness, privacy). Harvard references: NCSES dataset, scikit-learn, Breiman 2001, Friedman 2001, the 2026 KBS paper, Payseno 2018, lecture notes. Add the repo and app links.
-- [ ] **T31: Convert to .docx** with pandoc. `Add report draft`
-- [ ] **T32 👤: Word formatting.** Cover page (student ID, module title "6COSC017C-n Machine Learning and Data Analytics", marker Ruslan Isaev), Arial/TNR 12 single-spaced, the ID in the header on every page, page numbers, auto TOC, **no name anywhere**. Export PDF + docx.
+- [ ] **T31: Build the .docx** with `make report` (pipeline ready since 30 Nov). `Add report draft`
+- [ ] **T32 👤: Word check.** `make report` already produces the cover (ID, module, marker), Arial 12 single-spaced A4, ID header, page numbers and TOC. In Word: Ctrl+A → F9, check layout and figures, confirm **no name anywhere**. Export PDF + docx.
 
 ## Phase 8: Polish and submit (Fri 4 Dec)
 

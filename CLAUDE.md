@@ -79,7 +79,9 @@ app/pages/2_Preprocessing.py
 app/pages/3_Training.py
 app/pages/4_Evaluation.py   # dashboard: metric table, confusion matrix/ROC or residuals, feature importance
 app/pages/5_Predict.py      # inference form
-report/report.md     # report draft, converted to .docx
+report/1-introduction.md … 6-references.md  # one md per section; metadata.yaml = cover page
+scripts/build_reference_docx.py   # Word style template (Arial 12, single, A4, ID header, page no.)
+build/report.docx    # `make report` output (gitignored)
 README.md  LICENSE (MIT)  pyproject.toml  uv.lock  requirements.txt  Dockerfile
 ```
 
@@ -102,8 +104,8 @@ uv run jupyter nbconvert --to notebook --execute --inplace notebooks/cw1.ipynb
 # App
 uv run streamlit run app/Home.py
 
-# Report draft -> docx (the student finishes cover page/TOC/page numbers/ID header in Word)
-uv run python -c "import pypandoc; pypandoc.convert_file('report/report.md','docx',outputfile='report/report.docx',extra_args=['--toc'])"
+# Report: combine report/*.md sections -> build/report.docx (cover, TOC, ID header, page numbers)
+make report   # then in Word: Ctrl+A, F9 to refresh the TOC/page numbers
 ```
 
 - Always run the notebook end to end after changes. It must execute cleanly from a fresh kernel.
@@ -137,7 +139,7 @@ uv run python -c "import pypandoc; pypandoc.convert_file('report/report.md','doc
 - Reproducibility: `uv.lock` (native locking, 3 marks) + `requirements.txt` (2 marks). A minimal `Dockerfile` (python:3.12-slim, install requirements, `streamlit run app/Home.py`) is a cheap bonus.
 - `.gitignore`: add `.ipynb_checkpoints/`, `.vscode/`, `docs/codemie/`, `report/*.docx`, `__pycache__/`. Don't commit `resources/` (course materials), so add it to `.gitignore` too.
 
-## Report (35 marks), drafted in `report/report.md`
+## Report (35 marks), drafted in `report/1-introduction.md` … `report/6-references.md`
 
 Sections A–E as in the spec, ~marks: Intro 5, EDA 5, Prep 3, Modelling 17, Conclusion 5. **Modelling carries half of the report marks**, so spend the words there: how each algorithm works, its assumptions/biases (LO2), why it fits this data, what each hyperparameter does and why that grid, why these metrics, and why the final model wins. Conclusion: findings, interpretation, limitations, future work, **ethics** (bias, privacy, misuse). Use Harvard references (dataset, sklearn, the original paper(s) behind the algorithms). Include the app and repo links. Never put the student's name in it.
 

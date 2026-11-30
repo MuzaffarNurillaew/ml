@@ -20,4 +20,5 @@ dependencies = [
 [dependency-groups]
 dev = [
     "pypandoc-binary>=1.17",
+    "python-docx>=1.2.0",
 ]

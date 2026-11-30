@@ -6,6 +6,19 @@ ZIP      := MLDA.CW1.$(ID).zip
 DATA_URL := https://ncses.nsf.gov/822/assets/0/files/college_grads_2023.zip
 DATA_ZIP := data/raw/college_grads_2023.zip
 NB       := notebooks/cw1
+BUILD    := build
+
+# Report sections, in order. Pandoc concatenates them itself.
+METADATA := report/metadata.yaml
+SECTIONS := report/1-introduction.md \
+	report/2-eda.md \
+	report/3-data-preparation.md \
+	report/4-modelling.md \
+	report/5-conclusion.md \
+	report/6-references.md
+# pandoc binary shipped with the pypandoc-binary dev dependency (no download).
+PANDOC    = $(shell uv run python -c "import pypandoc; print(pypandoc.get_pandoc_path())")
+REFERENCE := $(BUILD)/reference.docx
 
 .PHONY: help setup lock requirements data notebook nb-build nb-run app docker report zip clean
 
@@ -44,13 +57,24 @@ docker: ## Build and run the app in Docker on :8501
 	docker build -t mlda-cw1 .
 	docker run --rm -p 8501:8501 mlda-cw1
 
-report: ## Convert report/report.md -> report/report.docx (with TOC)
-	uv run python -c "import pypandoc; pypandoc.convert_file('report/report.md', 'docx', outputfile='report/report.docx', extra_args=['--toc', '--resource-path=report'])"
+report: $(BUILD)/report.docx ## Combine report/*.md sections -> build/report.docx (cover, TOC, ID header, page numbers)
+	@echo "Compiled report: $(BUILD)/report.docx (in Word: Ctrl+A, F9 to refresh TOC/page numbers)"
+
+# Word style template: Arial 12, single-spaced, A4, ID header, page numbers.
+$(REFERENCE): scripts/build_reference_docx.py
+	mkdir -p $(BUILD)
+	$(PANDOC) -o $(BUILD)/reference-base.docx --print-default-data-file reference.docx
+	uv run python scripts/build_reference_docx.py $(BUILD)/reference-base.docx $@ $(ID)
+
+$(BUILD)/report.docx: Makefile $(METADATA) $(SECTIONS) $(REFERENCE) $(wildcard report/figures/*)
+	$(PANDOC) $(SECTIONS) -o $@ --metadata-file=$(METADATA) \
+		--reference-doc=$(REFERENCE) --toc --toc-depth=2 \
+		--resource-path=report
 
 zip: ## Build the submission zip MLDA.CW1.17920.zip
 	rm -f $(ZIP)
-	zip -r $(ZIP) report/report.docx $(NB).ipynb $(DATA_ZIP) src requirements.txt pyproject.toml uv.lock -x '*__pycache__*'
+	zip -r $(ZIP) $(BUILD)/report.docx $(NB).ipynb $(DATA_ZIP) src requirements.txt pyproject.toml uv.lock -x '*__pycache__*'
 
 clean: ## Remove caches and build outputs
 	find . -name __pycache__ -not -path "./.venv/*" -exec rm -rf {} +
-	rm -rf .ipynb_checkpoints $(ZIP)
+	rm -rf .ipynb_checkpoints $(ZIP) $(BUILD)

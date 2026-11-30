@@ -37,6 +37,7 @@ pip install -r requirements.txt
 | `make notebook` | build and execute `notebooks/cw1.ipynb`         |
 | `make app`      | run the Streamlit app locally                   |
 | `make docker`   | run the app in Docker                           |
+| `make report`   | combine `report/*.md` into `build/report.docx` |
 | `make lock`     | update `uv.lock` and re-export `requirements.txt` |
 | `make help`     | list every target                               |
 
@@ -50,7 +51,7 @@ notebooks/       cw1.py (jupytext source) -> cw1.ipynb
 src/             shared pipeline code (loading, cleaning, models)
 models/          saved fitted pipelines + metrics.json
 app/             Streamlit multi-page app
-report/          report draft and figures
+report/          report sections (one .md each) + figures; `make report` -> build/report.docx
 ```
 
 ## Licence
