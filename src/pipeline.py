@@ -1,0 +1,136 @@
+"""Shared code for the notebook and the Streamlit app.
+
+load_data() returns the 32 selected survey columns under their snake_case names
+(data/column_names.csv -> data/nscg.csv, made once by scripts/rename_columns.py).
+Everything after loading uses these names only.
+"""
+
+import subprocess
+import sys
+import urllib.request
+import zipfile
+from pathlib import Path
+
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA_DIR = ROOT / "data"
+DATA_URL = "https://ncses.nsf.gov/822/assets/0/files/college_grads_2023.zip"
+ZIP_PATH = DATA_DIR / "college_grads_2023.zip"
+RAW_CSV_PATH = DATA_DIR / "pcg23Public" / "epcg23.csv"
+DATA_PATH = DATA_DIR / "nscg.csv"
+
+RANDOM_STATE = 42
+
+# Our names for the selected columns, by topic. What each survey column means: data/metadata.csv.
+_NAMES = pd.read_csv(DATA_DIR / "column_names.csv", dtype=str)
+TARGETS = ["salary", "job_satisfaction"]
+FEATURES = [n for n in _NAMES["name"] if n not in TARGETS]
+TOPICS = _NAMES.groupby("topic", sort=False)["name"].agg(list).to_dict()
+
+NUMERIC = ["salary", "hours_per_week", "weeks_per_year", "job_start_year", "degree_year", "age", "weight"]
+
+# Codes that mean "no answer" rather than a real value (codebook: "Logical Skip", "Refused", ...).
+# "L" is the skip code of every coded column; the ones below are the exceptions.
+SKIP_CODES = {
+    "salary": ["9999998"], "hours_per_week": ["98"], "weeks_per_year": ["98"], "job_start_year": ["9998"],  # numeric columns
+    "occupation": ["999989"], "industry": ["9998", "9990"],
+}
+
+
+def skip_to_nan(df: pd.DataFrame) -> pd.DataFrame:
+    """Replace every skip code by NaN."""
+    df = df.replace("L", pd.NA)
+    for col, codes in SKIP_CODES.items():
+        df[col] = df[col].replace(codes, pd.NA)
+    return df
+
+
+def to_numeric(df: pd.DataFrame) -> pd.DataFrame:
+    """Convert the numeric columns from text to numbers."""
+    df = df.copy()
+    for col in NUMERIC:
+        df[col] = pd.to_numeric(df[col])
+    return df
+
+
+def drop_zero_salary(df: pd.DataFrame) -> pd.DataFrame:
+    """Remove respondents with a salary of 0: not possible for a year of paid work, and log(0) is undefined."""
+    return df[df["salary"] != 0]
+
+
+def value_labels(name: str) -> dict[str, str]:
+    """Code -> official label of one of our columns (e.g. job_satisfaction: '1' -> 'Very satisfied'), from the codebook."""
+    from src.codebook import load_value_labels  # parses data/pcg23Public/Ldpcg23.sps
+
+    survey_column = _NAMES.set_index("name").at[name, "column"]
+    return load_value_labels()[survey_column]
+
+
+def occupation_labels() -> dict[str, str]:
+    """Minor-group code -> official label (e.g. '11' -> 'Computer and information scientists'), from data/occupations.csv."""
+    occupations = pd.read_csv(ROOT / "data" / "occupations.csv", dtype=str)
+    return occupations[occupations["level"] == "group"].set_index("code")["label"].to_dict()
+
+
+def add_occupation_group(df: pd.DataFrame) -> pd.DataFrame:
+    """Add occupation_group: the official minor occupation group, i.e. the first two digits of occupation.
+
+    Checked on the data: this equals the survey's own N3OCPRNG column in every row.
+    """
+    df = df.copy()
+    df["occupation_group"] = df["occupation"].str[:2].map(occupation_labels())
+    return df
+
+
+# Occupations are rolled up into six careers. Two files drive it, both in data/:
+#   occupations.csv  - every official code + label, extracted from the codebook by scripts/extract_occupations.py
+#   career_rules.csv - our judgement: which code belongs to which career (a 2-digit code is an official
+#                      occupation group, a 6-digit code a single occupation). Anything not listed is "Other".
+CAREERS = ["Computing", "Business", "Teaching", "Medicine", "Science", "Other"]
+
+
+def load_career_rules() -> pd.DataFrame:
+    """career_rules.csv with the official label of each code, checked against occupations.csv."""
+    occupations = pd.read_csv(ROOT / "data" / "occupations.csv", dtype=str)
+    rules = pd.read_csv(ROOT / "data" / "career_rules.csv", dtype=str)
+    assert rules["code"].is_unique, "a code is assigned to two careers"
+    assert set(rules["career"]) <= set(CAREERS), "unknown career in career_rules.csv"
+    unknown = set(rules["code"]) - set(occupations["code"])
+    assert not unknown, f"codes not in occupations.csv: {sorted(unknown)}"
+    return rules.merge(occupations, on="code")
+
+
+def add_career(df: pd.DataFrame) -> pd.DataFrame:
+    """Add career (one of CAREERS), and missing for people without a job."""
+    rules = load_career_rules()
+    by_code = dict(zip(rules["code"], rules["career"]))
+
+    def career_of(occupation):
+        if pd.isna(occupation):
+            return pd.NA
+        # a single-occupation rule beats the rule of its group
+        return by_code.get(occupation, by_code.get(occupation[:2], "Other"))
+
+    df = df.copy()
+    df["career"] = df["occupation"].map(career_of)
+    return df
+
+
+def download_data() -> None:
+    """Download and unzip the dataset (64 MB) if it is not on disk yet."""
+    if not ZIP_PATH.exists():
+        DATA_DIR.mkdir(parents=True, exist_ok=True)
+        print(f"Downloading {DATA_URL} ...")
+        urllib.request.urlretrieve(DATA_URL, ZIP_PATH)
+    if not RAW_CSV_PATH.exists():
+        with zipfile.ZipFile(ZIP_PATH) as z:
+            z.extractall(DATA_DIR)
+
+
+def load_data() -> pd.DataFrame:
+    """The selected columns under our names, as text so codes like 'L' and '09' are kept exactly."""
+    if not DATA_PATH.exists():
+        download_data()
+        subprocess.run([sys.executable, str(ROOT / "scripts" / "rename_columns.py")], check=True)
+    return pd.read_csv(DATA_PATH, dtype=str)

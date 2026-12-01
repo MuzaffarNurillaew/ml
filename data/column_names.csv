@@ -1,0 +1,33 @@
+column,name,topic
+SALARY,salary,target
+JOBSATIS,job_satisfaction,target
+N3OCPR,occupation,"occupation, industry"
+INDCODE,industry,"occupation, industry"
+EMSECDT,employer_sector,employer
+EMSIZE,employer_size,employer
+EMRG,employer_region,employer
+NEWBUS,new_business,employer
+GOVSUP,federal_funding,employer
+HRSWK,hours_per_week,"hours, tenure, job traits"
+WKSWK,weeks_per_year,"hours, tenure, job traits"
+STRTYR,job_start_year,"hours, tenure, job traits"
+SUPWK,supervises_others,"hours, tenure, job traits"
+OCEDRLP,degree_job_match,"hours, tenure, job traits"
+TELEC,remote_work,"hours, tenure, job traits"
+JOBINS,health_insurance,benefits
+JOBPENS,pension_plan,benefits
+JOBPROFT,profit_sharing,benefits
+JOBVAC,paid_leave,benefits
+WAPRI,main_activity,work activities
+WAPRSM,main_activity_group,work activities
+DGRDG,degree_level,highest degree
+DGRYR,degree_year,highest degree
+NDGMEMG,degree_field,highest degree
+AGE,age,"age, sex, family"
+SEX_2023,sex,"age, sex, family"
+MARSTA,marital_status,"age, sex, family"
+CHLVIN,children_at_home,"age, sex, family"
+RACETHM,race_ethnicity,race and ethnicity
+BTHUS,born_in_us,"birth, citizenship, residence"
+CTZUSIN,us_citizen,"birth, citizenship, residence"
+WTSURVY,weight,survey design

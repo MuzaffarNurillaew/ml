@@ -46,7 +46,7 @@ Live app: _TBD_
 ## Structure
 
 ```
-data/raw/        dataset (downloaded) + codebook
+data/        dataset (downloaded) + codebook
 notebooks/       cw1.py (jupytext source) -> cw1.ipynb
 src/             shared pipeline code (loading, cleaning, models)
 models/          saved fitted pipelines + metrics.json

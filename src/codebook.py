@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pandas as pd
 
-RAW_DIR = Path(__file__).resolve().parents[1] / "data" / "raw" / "pcg23Public"
+RAW_DIR = Path(__file__).resolve().parents[1] / "data" / "pcg23Public"
 
 
 def load_descriptions() -> pd.DataFrame:
@@ -60,4 +60,4 @@ def write_codebook(path: Path = RAW_DIR.parent / "codebook.csv") -> pd.DataFrame
 
 if __name__ == "__main__":
     cb = write_codebook()
-    print(f"{cb.column.nunique()} columns, {len(cb)} rows -> data/raw/codebook.csv")
+    print(f"{cb.column.nunique()} columns, {len(cb)} rows -> data/codebook.csv")

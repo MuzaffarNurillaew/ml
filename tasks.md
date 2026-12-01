@@ -19,17 +19,17 @@ Deadline **Fri 4 Dec 2026**. Plan: Mon 30 Nov setup + data + EDA · Tue 1 Dec pr
 
 ## Phase 1: Data load (Mon 30 Nov) [Data load 5]
 
-- [ ] **T04: `src/pipeline.py: load_data()`.** Download the zip from the NSF URL if it is missing (it's gitignored), unzip it if `pcg23Public/` is missing, read `epcg23.csv` with `dtype=str`, and keep a chosen list of ~30 relevant columns (targets, occupation, degree, employer, demographics, hours, weights). Add a `CAREER` mapping from `N3OCPR` and readable label dicts for the key codes (reuse the existing `src/codebook.py`).
+- [x] **T04: `src/pipeline.py: load_data()`.** Download the zip from the NSF URL if it is missing (it's gitignored), unzip it if `pcg23Public/` is missing, read `epcg23.csv` with `dtype=str`, and keep a chosen list of ~30 relevant columns (targets, occupation, degree, employer, demographics, hours, weights). Add a `CAREER` mapping from `N3OCPR` and readable label dicts for the key codes (reuse the existing `src/codebook.py`).
   Done when: `load_data()` returns about 94.6k rows with the selected columns.
-- [ ] **T05: Notebook skeleton.** `notebooks/cw1.py` (jupytext percent format) with headings A–F that match the spec, plus section A: load the data, describe its source/licence/survey design, and a column glossary table.
+- [ ] **T05: Notebook skeleton.** Replaced by `notebooks/EDA.ipynb` (steps 1.1–1.15, built in pair-programming; it covers loading and EDA). Still to do: headings C–F (preparation, models, evaluation, deployment) when we reach them; the old `cw1.py` draft is stale.
   Done when: the notebook builds and executes. `Add data loading and notebook skeleton`
 
 ## Phase 2: EDA (Mon 30 Nov) [EDA 10, report B]
 
-- [ ] **T06: Statistical summary.** `shape`, `dtypes`, `info()`, `describe()`, plus an explicit mean / variance / std table for the numeric columns, and a missing-value table (with the `L` skip codes counted as missing).
-- [ ] **T07: Target and career plots.** Salary histogram (raw and log), JOBSATIS bar chart, salary boxplot by career, % very satisfied by career.
-- [ ] **T08: Correlations and other graphs.** Correlation heatmap (numeric + ordinal features + both targets), age vs salary scatter, hours vs salary scatter, outlier boxplots.
-- [ ] **T09: Justify every EDA step.** Under each output, a 1–3 sentence markdown cell: *why this step* + *what it shows*. Save all figures to `report/figures/`.
+- [x] **T06: Statistical summary.** `shape`, `dtypes`, `info()`, `describe()`, plus an explicit mean / variance / std table for the numeric columns, and a missing-value table (with the `L` skip codes counted as missing).
+- [x] **T07: Target and career plots.** Salary histogram (raw and log), JOBSATIS bar chart, salary boxplot by career, % very satisfied by career.
+- [x] **T08: Correlations and other graphs.** Correlation heatmap (numeric + ordinal features + both targets), age vs salary scatter, hours vs salary scatter, outlier boxplots.
+- [x] **T09: Justify every EDA step.** Under each output, a 1–3 sentence markdown cell: *why this step* + *what it shows*. Save all figures to `report/figures/`.
   Done when: the notebook runs clean and there are ≥6 saved figures. `Add EDA: summary stats, distributions, correlation heatmap, career comparison`
 
 ## Phase 3: Data preparation (Tue 1 Dec) [Prep 10, report C]

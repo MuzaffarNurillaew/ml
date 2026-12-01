@@ -4,7 +4,7 @@
 ID       := 17920
 ZIP      := MLDA.CW1.$(ID).zip
 DATA_URL := https://ncses.nsf.gov/822/assets/0/files/college_grads_2023.zip
-DATA_ZIP := data/raw/college_grads_2023.zip
+DATA_ZIP := data/college_grads_2023.zip
 NB       := notebooks/cw1
 BUILD    := build
 
@@ -20,7 +20,7 @@ SECTIONS := report/1-introduction.md \
 PANDOC    = $(shell uv run python -c "import pypandoc; print(pypandoc.get_pandoc_path())")
 REFERENCE := $(BUILD)/reference.docx
 
-.PHONY: help setup lock requirements data notebook nb-build nb-run app docker report zip clean
+.PHONY: help setup lock requirements data columns metadata occupations notebook nb-build nb-run app docker report zip clean
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-14s %s\n", $$1, $$2}'
@@ -36,10 +36,19 @@ requirements: ## Export requirements.txt from uv.lock (for pip users)
 	uv export --no-hashes --no-dev -o requirements.txt
 
 data: $(DATA_ZIP) ## Download + unzip the NSCG 2023 dataset (64 MB; NSF server is slow, so retry/resume)
-	cd data/raw && unzip -n college_grads_2023.zip
+	cd data && unzip -n college_grads_2023.zip
+
+columns: ## Select + rename survey columns once (data/column_names.csv) -> data/nscg.csv
+	uv run python scripts/rename_columns.py
+
+metadata: ## Read the Excel data dictionary -> data/metadata.csv
+	uv run python scripts/fetch_metadata.py
+
+occupations: ## Extract official occupation codes + labels from the codebook -> data/occupations.csv
+	uv run python scripts/extract_occupations.py
 
 $(DATA_ZIP):
-	mkdir -p data/raw
+	mkdir -p data
 	until curl -L -C - -y 30 -Y 1000 -o $@ $(DATA_URL); do echo "retrying..."; sleep 2; done
 
 nb-build: ## Convert notebooks/cw1.py (jupytext) -> cw1.ipynb

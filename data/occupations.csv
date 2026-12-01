@@ -1,0 +1,169 @@
+code,level,label
+11,group,Computer and information scientists
+12,group,Mathematical scientists
+18,group,Postsecondary teachers - computer and math sciences
+21,group,Agricultural & food scientists
+22,group,Biological and medical scientists
+23,group,Environmental life scientists
+28,group,Postsecondary teachers - life and related sciences
+31,group,"Chemists, except biochemists"
+32,group,"Earth, atmospheric, and ocean scientists"
+33,group,Physicists
+34,group,"Other physical & related scientists, including astronomers"
+38,group,Postsecondary teachers - physical and related sciences
+41,group,Economists
+42,group,Political scientists
+43,group,Psychologists
+44,group,Sociologists and anthropologists
+45,group,Other social and related scientists
+48,group,Postsecondary teachers - social and related sciences
+51,group,"Aerospace, aeronautical or astronautical engineers"
+52,group,Chemical engineers
+53,group,"Civil, architectural or sanitary engineers"
+54,group,Electrical or computer hardware engineers
+55,group,Industrial engineers
+56,group,Mechanical engineers
+57,group,Other engineers
+58,group,Postsecondary teachers - engineering
+61,group,Health-related occupations
+62,group,S&E managers
+63,group,S&E Pre-college Teachers
+64,group,S&E technicians and technologists
+65,group,Other S&E-related occupations
+71,group,Non-S&E Managers
+72,group,Management-related occupations
+73,group,Non-S&E precollege teachers
+74,group,Non-S&E postsecondary teachers
+75,group,Social services and related occupations
+76,group,Sales and marketing occupations
+77,group,"Art, humanities, and related occupations"
+78,group,Other non-S&E occupations
+110510,occupation,Computer and information research scientists
+110520,occupation,Computer network architects
+110540,occupation,Computer support specialists
+110550,occupation,Computer system analysts
+110560,occupation,Database administrators
+110570,occupation,Information security analysts
+110580,occupation,Network and computer systems administrators
+110590,occupation,Software developers  applications and systems software
+110600,occupation,Web developers
+110610,occupation,Other computer and information science occupations
+121720,occupation,Mathematicians
+121730,occupation,Operations research analysts
+121740,occupation,Statisticians
+121760,occupation,Other mathematical scientists
+121770,occupation,Data scientists
+182760,occupation,Postsecondary teachers - Computer sciences
+182860,occupation,Postsecondary teachers - Mathematical sciences
+210210,occupation,Agricultural and food scientists
+220220,occupation,Biochemists and biophysicists
+220230,occupation,Biological scientists
+220250,occupation,Medical scientists (excluding practitioners)
+220270,occupation,Other life scientists
+230240,occupation,Conservation scientists and foresters
+282710,occupation,Postsecondary teachers - Agriculture
+282730,occupation,Postsecondary teachers - Biological sciences
+282970,occupation,Postsecondary teachers - Other life and physical sciences
+311930,occupation,"Chemists, except biochemists"
+321920,occupation,Atmospheric and space scientists
+321940,occupation,Environmental scientists and specialists
+321950,occupation,"Geoscientists, including hydrologists and oceanographers"
+331960,occupation,"Physicists, except biophysicists"
+341980,occupation,"Other physical scientists, including astronomers"
+382750,occupation,Postsecondary teachers - Chemistry
+382770,occupation,"Postsecondary teachers - Atmospheric, earth, environmental, marine, and space sciences"
+382890,occupation,Postsecondary teachers - Physics
+412320,occupation,Economists
+422350,occupation,Political scientists
+432360,occupation,"Psychologists - research and applied (e.g., industrial-organizational, experimental)"
+442310,occupation,Anthropologists and archeologists
+442370,occupation,Sociologists
+452380,occupation,Other social scientists
+482780,occupation,Postsecondary teachers - Economics
+482900,occupation,Postsecondary teachers - Political science
+482910,occupation,Postsecondary teachers - Psychology
+482930,occupation,Postsecondary teachers - Sociology
+482980,occupation,Postsecondary teachers - Other social sciences
+510820,occupation,"Aeronautical, aerospace, and astronautical engineers"
+520850,occupation,Chemical engineers
+530860,occupation,"Civil engineers, including architectural and sanitary"
+540870,occupation,"Computer engineers, hardware"
+540890,occupation,Electrical and electronics engineers
+550910,occupation,"Industrial engineers, including health and safety"
+560940,occupation,Mechanical engineers
+570840,occupation,Bioengineers or biomedical engineers
+570900,occupation,Environmental engineers
+570920,occupation,Marine engineers and naval architects
+570930,occupation,Materials engineers
+570950,occupation,"Mining and geological engineers, including mining safety engineers"
+570960,occupation,Nuclear engineers
+570970,occupation,Petroleum engineers
+570980,occupation,Sales engineers
+570990,occupation,"Other engineers, including agricultural"
+582800,occupation,Postsecondary teachers - Engineering
+611110,occupation,Diagnosing and treating practitioners
+611120,occupation,"Registered nurses, pharmacists, dieticians, therapists, physician assistants, nurse practitioners"
+611130,occupation,Health technologists and technicians
+611140,occupation,Other health occupations
+611150,occupation,"Psychologists - Health Services (e.g., clinical, counseling, school psychologists)"
+612870,occupation,Postsecondary teachers - Health
+621420,occupation,Computer and information systems managers
+621430,occupation,Engineering managers
+621440,occupation,Medical and health services managers
+621450,occupation,Natural sciences managers
+632530,occupation,"Teachers: Secondary - computer, math, or sciences"
+632540,occupation,Teachers: Secondary - social sciences
+640260,occupation,"Technologists and technicians, biological and life sciences"
+640530,occupation,"Computer programmers, business, scientific, and process control"
+641000,occupation,"Electrical, electronic, industrial, and mechanical technicians"
+641010,occupation,"Drafting occupations, including computer drafting"
+641020,occupation,Surveying and mapping technicians
+641030,occupation,Other engineering technologists and technicians
+641040,occupation,"Surveyors, cartographers, and photogrammetrists"
+641970,occupation,Technologists and technicians in the physical sciences
+650810,occupation,"Architects, except naval"
+651710,occupation,Actuaries
+711410,occupation,"Top-executives (e.g., chief executives, general and operations managers, legislators)"
+711460,occupation,Education and childcare administrators
+711470,occupation,Other mid-level managers
+721510,occupation,"Financial specialists (e.g., accountants, auditors)"
+721520,occupation,"Personnel, training, and labor relations specialists"
+721530,occupation,Other management-related occupations
+732510,occupation,Teachers: Preschool and kindergarten
+732520,occupation,Teachers: Elementary and middle school
+732550,occupation,Teachers: Secondary - other subjects
+732560,occupation,Teachers: Special education - primary and secondary school
+732570,occupation,Teachers: Other precollegiate area
+742720,occupation,"Postsecondary teachers - Art, drama, and music"
+742740,occupation,Postsecondary teachers - Business
+742790,occupation,Postsecondary teachers - Education
+742810,occupation,Postsecondary teachers - English language and literature
+742820,occupation,Postsecondary teachers - Foreign language and literature
+742830,occupation,Postsecondary teachers - History
+742880,occupation,Postsecondary teachers - Recreation and fitness studies
+742990,occupation,Postsecondary teachers - Other postsecondary fields
+750400,occupation,Clergy and other religious workers
+750700,occupation,"Counselors (e.g., educational, vocational, mental health, and substance abuse)"
+752400,occupation,Social workers
+752410,occupation,Miscellaneous community and social service specialists
+762000,occupation,Sales representatives: services
+762010,occupation,Sales representatives: wholesale and manufacturing
+762020,occupation,Retail sales workers
+762030,occupation,Miscellaneous sales and related workers
+770100,occupation,"Writers, editors, public relations specialists, artists, entertainers, broadcasters, and historians"
+780310,occupation,"Bookkeeping, accounting, and auditing clerks"
+780320,occupation,"Secretaries and administrative assistants, and receptionists"
+780330,occupation,Other office and administrative support workers
+781100,occupation,"Farming, fishing, and forestry occupations"
+781200,occupation,"Lawyers, judges, and related workers"
+781250,occupation,"Legal support workers (e.g., paralegals, legal assistants)"
+781300,occupation,"Librarians, archivists, and curators"
+782210,occupation,"Food preparation and service occupations (e.g., cooks, waitresses, bartenders)"
+782220,occupation,"Protective services occupations (e.g., firefighters, police, guards, wardens, park rangers)"
+782230,occupation,"Other service occupations, except health"
+783000,occupation,Other teachers and instructors
+784010,occupation,Construction and extraction occupations
+784020,occupation,"Installation, maintenance, and repair occupations"
+784030,occupation,"Production occupations (e.g., assemblers, bakers, metal workers, tailors, woodworkers)"
+784050,occupation,Transportation and material moving occupations
+785000,occupation,Other occupations (not elsewhere classified)

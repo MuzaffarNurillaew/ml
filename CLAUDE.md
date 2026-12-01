@@ -5,6 +5,8 @@ Full spec: `cw_spec.md` (same file as `resources/md/ML Coursework 2026-2027_new_
 
 ## How to work here
 
+- **Report text: compact and elegant (main rule).** 1–3 sentences per subsection: the finding, the number, the reason in a clause. No padding, no tables for obvious things, nothing the notebook hasn't shown.
+- **No throwaway scripts for values we use later (rule).** If a value, list, code table or number comes from extracting or computing something (parsing a codebook, counting, mapping), do it in a script saved on disk (`scripts/` or `src/`) with a `make` target, write the result to a file under `data/`, and have the code read that file. Never paste extracted values by hand, and never rely on a one-off heredoc for anything that ends up in the code, notebook or report. Quick look-ups for your own curiosity are fine, but anything we keep must be reproducible by one command.
 - **Speed and simplicity first.** Get a working end-to-end version, then improve it. No over-engineering, no abstractions "for later", no extra features beyond the rubric.
 - **Aim at the marking scheme** (table below). Every hour should go to something that earns marks.
 - **The student has to defend everything in a viva.** Write plain, readable sklearn/pandas code in the style of the seminar notebooks (`resources/org/seminars/`). Avoid clever tricks the student couldn't explain. Add short comments where the reasoning matters.
@@ -36,20 +38,13 @@ Follow `tasks.md` strictly in order (T01 → T36). Tick each box when it's done 
 
 - Dataset: **chosen 29 Nov 2026: NSF NCSES National Survey of College Graduates (NSCG) 2023 public-use file.** Comparison and rejected options are in `shortlist.md`.
   - URL: https://ncses.nsf.gov/822/assets/0/files/college_grads_2023.zip (64 MB). Listing page: https://ncses.nsf.gov/explore-data/microdata/national-survey-college-graduates. Public-use US federal data; cite NCSES (Harvard style).
-  - The zip contains `pcg23Public/epcg23.csv` (94,606 rows × 548 cols), the `Dpcg23.xlsx` dictionary (needs `openpyxl`) and `Ppcg23.pdf`, the codebook with value labels. Stored locally in `data/raw/college_grads_2023.zip` and unzipped to `data/raw/pcg23Public/`. **The zip and the 3 big data files (epcg23.csv / .sas7bdat / .DAT) are gitignored**; only the small docs are committed. So `load_data()` must download the zip from the NSF URL if it is missing (this matters for fresh clones and Streamlit Cloud), unzip it, then read the CSV.
-  - `src/codebook.py` + `data/raw/codebook.csv` already exist (written by the student/another session): code → label parsing from `Dpcg23.xlsx` + `Ldpcg23.sps`. Reuse them; don't rewrite.
-  - Read everything as `dtype=str`, then convert. `L` = logical skip (not working: 14,806 rows). `SALARY` 9999998 = skip.
+  - The zip contains `pcg23Public/epcg23.csv` (94,606 rows × 548 cols), the `Dpcg23.xlsx` dictionary (needs `openpyxl`) and `Ppcg23.pdf`, the codebook with value labels. Stored locally in `data/college_grads_2023.zip` and unzipped to `data/pcg23Public/`. **The zip and the 3 big data files (epcg23.csv / .sas7bdat / .DAT) are gitignored**; only the small docs are committed. So `load_data()` must download the zip from the NSF URL if it is missing (this matters for fresh clones and Streamlit Cloud), unzip it, then read the CSV.
+  - `src/codebook.py` + `data/codebook.csv` already exist (written by the student/another session): code → label parsing from `Dpcg23.xlsx` + `Ldpcg23.sps`. Reuse them; don't rewrite.
+  - Read everything as `dtype=str`, then convert. `L` = logical skip (not working: 14,806 rows). `salary` 9999998 = skip.
   - **Topic:** "Programming vs business vs teaching: what drives pay and job satisfaction among US graduates?"
-  - **Targets:** (1) regression on `SALARY`; (2) binary classification `JOBSATIS == '1'` (very satisfied, 43.9% of 79,800 workers).
-  - **Career groups (from `N3OCPR`):**
-    - programming: 110590 software devs, 640530 programmers, 110510/110520/110550/110580/110610
-    - teaching: 7325x0 + 632530/632540 (pre-college)
-    - business: 71xxxx managers + 72xxxx finance/management-related + 621420
-    - all others: "other"
-  - **Verified stats (n, % very satisfied, median salary):**
-    - programming: 7,824, 43.6%, $130k
-    - business: 13,162, 48.5%, $120k
-    - teaching: 4,313, 37.7%, $61k
+  - **Targets:** (1) regression on `salary`; (2) binary classification `job_satisfaction == '1'` (very satisfied, 43.9% of 79,800 workers).
+  - **Careers (settled 30 Nov): official codes + labels are extracted by `scripts/extract_occupations.py` (`make occupations`) into `data/occupations.csv`; our judgement of code → career is `data/career_rules.csv`; `load_career_rules()`/`add_career()` in `src/pipeline.py` read and check both. Never hand-typed code lists in Python.** Six: Computing (group 11 + `640530`) 9,421 workers, $125k, 43.3% very satisfied; Business (71, 72) 12,435, $115k, 48.7%; Science (math/life/physical/social scientists + engineers) 17,886, $107k, 45.1%; Medicine (61) 9,280, $80k, 44.9%; Teaching (pre-college 73, 63 + postsecondary 18, 28, 38, 48, 58, 74) 7,754, $67.5k, 40.3%; Other 23,024, $75k, 41.6%. Computing vs Business vs Teaching stays the central contrast. 61% of teachers report a salary for a contract year under 52 weeks (computing 1%), so control for `weeks_per_year`. `add_occupation_group()` gives the 39 official groups (labels from the codebook).
+  - **Documentation facts (agent read all of `data/pcg23Public`):** SALARY is top-coded per cohort at the mean of salaries above $500k (827,838 = cohort K, 976,934 = cohorts G/H/J), so keep them. No strata or replicate weights, so standard errors from `WTSURVY` are naive. SALARY is as reported, not scaled to 52 weeks. `SEX_2023` uses `M` for male.
   - **Leakage:** exclude the `SAT*` facet items (SATSAL, SATADV, …) and `FAC*` job-importance items from the satisfaction model, and anything salary-derived from the salary model.
   - **Originality twist:** compare pay drivers vs satisfaction drivers across the 3 careers. Originality check (29 Nov): **low–medium risk**.
     - **Closest:** github.com/RishiNatarajan6932/What_Drives_Career_Sucess uses the same `epcg23.csv`, but combines SALARY+JOBSATIS+SUPWK into one composite "success" score; it has no models and no occupation comparison.
@@ -63,12 +58,14 @@ Follow `tasks.md` strictly in order (T01 → T36). Tick each box when it's done 
 - Student ID: **17920** (report cover/header; zip = `MLDA.CW1.17920.zip`).
 - GitHub repo: https://github.com/MuzaffarNurillaew/ml (remote is SSH; `main` tracks `origin/main`). Streamlit Cloud URL: **TBD.**
 - Repo initialised and pushed on 30 Nov 2026. MIT LICENSE already exists (from GitHub). Never backdate commits.
+- Progress 1 Dec: T01–T04 and T06–T09 done. EDA is finished in `notebooks/EDA.ipynb` (steps 1.1–1.15) and report B1–B15. Next: T10 data cleaning. The old `notebooks/cw1.*` and the stale figures `report/figures/{salary_hist,jobsatis_bar,career_salary_satisfaction,career_age_hours_trends,scatter_age_hours_salary}.png` belong to the first draft and can be deleted. Nothing committed since 3e2838b.
+- **Column names (rule): survey codes are converted once.** `data/column_names.csv` (survey column → snake_case name, topic) drives `scripts/rename_columns.py` (`make columns`), which saves `data/nscg.csv` (gitignored). `load_data()` returns it; the pipeline, notebook and app use ONLY the new names (`salary`, `job_satisfaction`, `occupation`, `weeks_per_year`, `career`, ...). Survey codes appear only in steps 1.1–1.5 of the notebook (browsing the dictionary) and in the extraction scripts.
 - Env (T01 done 30 Nov): Python 3.12 via uv; all deps in `pyproject.toml` + `uv.lock`; `requirements.txt` exported.
 
 ## Target layout (keep it flat)
 
 ```
-data/raw/            # downloaded dataset (committed; small, and it goes in the zip anyway)
+data/            # downloaded dataset (committed; small, and it goes in the zip anyway)
 notebooks/cw1.py     # jupytext "percent" source, which is what gets edited
 notebooks/cw1.ipynb  # generated + executed notebook (submitted)
 src/pipeline.py      # shared: load_data(), clean(), build_preprocessor(), MODELS, evaluate()
@@ -114,7 +111,7 @@ make report   # then in Word: Ctrl+A, F9 to refresh the TOC/page numbers
 
 ## ML recipe (default, adapt to the dataset)
 
-1. **Load**: from the URL/`ucimlrepo` with a local cache in `data/raw/`. If you use 2 sources, join them correctly and explain the join key (5 marks for loading).
+1. **Load**: from the URL/`ucimlrepo` with a local cache in `data/`. If you use 2 sources, join them correctly and explain the join key (5 marks for loading).
 2. **EDA**: `shape`, `dtypes`, `info`, `describe()` (+ variance/std explicitly), missing-value table, target distribution, histograms, boxplots, a **correlation heatmap**, scatter/pairplots for the top features. Each one comes with a "why + insight" markdown cell.
 3. **Preparation**: remove duplicates, **fix error data** (impossible values, wrong types, bad category labels). Show at least one concrete example. Handle missing values (imputation inside the pipeline), handle outliers (IQR, justified), **feature engineering** (at least 1–2 meaningful derived features), encoding (OneHot), **scaling** (StandardScaler). Use a stratified train/test split (80/20). Do all fitting inside an sklearn `Pipeline`/`ColumnTransformer` to avoid leakage, and say so explicitly.
 4. **Models (3–4)**: a simple baseline (LogReg/LinReg), plus KNN or SVM, plus Decision Tree, plus Random Forest/Gradient Boosting. Tune each with `GridSearchCV` (5-fold stratified CV, small grids so it runs in minutes). Explain every tuned hyperparameter in one line.
