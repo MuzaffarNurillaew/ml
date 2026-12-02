@@ -49,10 +49,10 @@ Deadline **Fri 4 Dec 2026**. Plan: Mon 30 Nov setup + data + EDA · Tue 1 Dec pr
 
 ## Phase 5: Evaluation (Wed 2 Dec) [Evaluation 10, report D]
 
-- [ ] **T17: Regression evaluation.** Test-set table of MAE, RMSE and R² (in dollars, after undoing the log), predicted vs actual plot, residual plot.
-- [ ] **T18: Classification evaluation.** Test-set table in the spec's style (Accuracy, Precision, Recall/TPR, TNR, F1, ROC-AUC), confusion matrices, overlaid ROC curves.
-- [ ] **T19: Per-career analysis (the originality twist).** Metrics per career group; permutation importance for salary and for satisfaction, computed separately for programming / business / teaching; survey-weighted population estimates (median pay, % very satisfied).
-- [ ] **T20: Final model choice.** A markdown cell that picks a final model per target (metric + interpretability + speed) and lists the key findings.
+- [x] **T17: Regression evaluation.** Test-set table of MAE, RMSE and R² (in dollars, after undoing the log), predicted vs actual plot, residual plot.
+- [x] **T18: Classification evaluation.** Test-set table in the spec's style (Accuracy, Precision, Recall/TPR, TNR, F1, ROC-AUC), confusion matrices, overlaid ROC curves.
+- [x] **T19: Per-career analysis (the originality twist).** Metrics per career group; permutation importance for salary and for satisfaction, computed separately for programming / business / teaching; survey-weighted population estimates (median pay, % very satisfied).
+- [x] **T20: Final model choice.** A markdown cell that picks a final model per target (metric + interpretability + speed) and lists the key findings.
   Done when: the notebook is fully executed with all outputs. `Evaluate models on test set and compare drivers across careers`
 
 ## Phase 6: Streamlit app (Wed 2 Dec) [Deployment 10]

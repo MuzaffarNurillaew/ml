@@ -6,7 +6,7 @@ ZIP      := MLDA.CW1.$(ID).zip
 DATA_URL := https://ncses.nsf.gov/822/assets/0/files/college_grads_2023.zip
 DATA_ZIP := data/college_grads_2023.zip
 # Stage notebooks, run in this order (each also runs alone).
-NOTEBOOKS := notebooks/EDA notebooks/Preparation notebooks/Models
+NOTEBOOKS := notebooks/EDA notebooks/Preparation notebooks/Models notebooks/Evaluation
 BUILD    := build
 
 # Report sections, in order. Pandoc concatenates them itself.
@@ -21,7 +21,7 @@ SECTIONS := report/1-introduction.md \
 PANDOC    = $(shell uv run python -c "import pypandoc; print(pypandoc.get_pandoc_path())")
 REFERENCE := $(BUILD)/reference.docx
 
-.PHONY: help setup lock requirements data columns metadata occupations clean-data notebook app docker report zip clean
+.PHONY: help setup lock requirements data columns metadata occupations clean-data notebook evaluate check app docker report zip clean
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-14s %s\n", $$1, $$2}'
@@ -57,6 +57,13 @@ $(DATA_ZIP):
 
 notebook: ## Execute every stage notebook in place, in order, from a fresh kernel
 	for nb in $(NOTEBOOKS); do uv run jupyter nbconvert --to notebook --execute --inplace $$nb.ipynb || exit 1; done
+
+evaluate: ## Re-run only the evaluation notebook (loads models/, ~3 min, no refitting)
+	uv run jupytext --to ipynb --update notebooks/Evaluation.py
+	uv run jupyter nbconvert --to notebook --execute --inplace notebooks/Evaluation.ipynb
+
+check: ## Fast check: notebooks executed without errors, no placeholders, report figures exist
+	uv run python scripts/check.py
 
 app: ## Run the Streamlit app locally
 	uv run streamlit run app/Home.py
