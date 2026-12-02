@@ -21,7 +21,7 @@ SECTIONS := report/1-introduction.md \
 PANDOC    = $(shell uv run python -c "import pypandoc; print(pypandoc.get_pandoc_path())")
 REFERENCE := $(BUILD)/reference.docx
 
-.PHONY: help setup lock requirements data columns metadata occupations clean-data notebook evaluate check check-app app docker report zip clean
+.PHONY: help setup lock requirements data columns metadata occupations clean-data notebook evaluate check check-app app docker report zip all clean
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-14s %s\n", $$1, $$2}'
@@ -89,9 +89,10 @@ $(BUILD)/report.docx: Makefile $(METADATA) $(SECTIONS) $(REFERENCE) $(wildcard r
 		--reference-doc=$(REFERENCE) --toc --toc-depth=2 \
 		--resource-path=report
 
-zip: ## Build the submission zip MLDA.CW1.17920.zip
-	rm -f $(ZIP)
-	zip -r $(ZIP) $(BUILD)/report.docx $(addsuffix .ipynb,$(NOTEBOOKS)) $(DATA_ZIP) src requirements.txt pyproject.toml uv.lock -x '*__pycache__*'
+zip: report ## Build the submission zip MLDA.CW1.17920.zip (report, notebooks, dataset, code)
+	uv run python scripts/make_zip.py
+
+all: data columns occupations notebook clean-data report ## Everything from scratch, in order
 
 clean: ## Remove caches and build outputs
 	find . -name __pycache__ -not -path "./.venv/*" -exec rm -rf {} +

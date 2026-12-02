@@ -21,7 +21,7 @@ Deadline **Fri 4 Dec 2026**. Plan: Mon 30 Nov setup + data + EDA · Tue 1 Dec pr
 
 - [x] **T04: `src/pipeline.py: load_data()`.** Download the zip from the NSF URL if it is missing (it's gitignored), unzip it if `pcg23Public/` is missing, read `epcg23.csv` with `dtype=str`, and keep a chosen list of ~30 relevant columns (targets, occupation, degree, employer, demographics, hours, weights). Add a `CAREER` mapping from `N3OCPR` and readable label dicts for the key codes (reuse the existing `src/codebook.py`).
   Done when: `load_data()` returns about 94.6k rows with the selected columns.
-- [ ] **T05: Notebook skeleton.** Replaced by `notebooks/EDA.ipynb` (steps 1.1–1.15, built in pair-programming; it covers loading and EDA). Still to do: headings C–F (preparation, models, evaluation, deployment) when we reach them; the old `cw1.py` draft is stale.
+- [x] **T05: Notebook skeleton.** Replaced by `notebooks/EDA.ipynb` (steps 1.1–1.15, built in pair-programming; it covers loading and EDA). Still to do: headings C–F (preparation, models, evaluation, deployment) when we reach them; the old `cw1.py` draft is stale.
   Done when: the notebook builds and executes. `Add data loading and notebook skeleton`
 
 ## Phase 2: EDA (Mon 30 Nov) [EDA 10, report B]
@@ -62,22 +62,22 @@ Deadline **Fri 4 Dec 2026**. Plan: Mon 30 Nov setup + data + EDA · Tue 1 Dec pr
 - [x] **T23: Training page.** Pick a target + model + hyperparameter sliders, train on a sample, show the CV score.
 - [x] **T24: Evaluation dashboard.** Metrics tables, ROC / residual plots, model comparison, per-career importance (from `models/`).
 - [x] **T25: Predict page.** Form (career, degree, age, hours, sector, …) → predicted salary + probability of being very satisfied.
-- [ ] **T26: Local test + Dockerfile.** `uv run streamlit run app/Home.py` loads every page without errors, and a minimal `Dockerfile` builds.
+- [x] **T26: Local test + Dockerfile.** `uv run streamlit run app/Home.py` loads every page without errors, and a minimal `Dockerfile` builds.
   `Add multi-page Streamlit app and Dockerfile`
 - [ ] **T27 👤: Deploy.** The student logs in to Streamlit Community Cloud and deploys `app/Home.py` from the repo. Claude checks the live link and adds it to the README.
   Done when: the public URL loads every page. `Add deployed app link`
 
 ## Phase 7: Report (Thu 3 Dec) [Report 35]
 
-- [ ] **T28: Draft A Introduction + B EDA** in `report/1-introduction.md` + `report/2-eda.md`: the business case (the student's own career dilemma → a general question), dataset origin, licence, survey design; EDA with figures and justifications.
-- [ ] **T29: Draft C Preparation + D Modelling.** D is 17 marks: for each algorithm, how it works, its assumptions/biases, why it fits; every hyperparameter + grid; why these metrics; the comparison tables; the final model rationale.
-- [ ] **T30: Draft E Conclusion + references.** Findings, interpretation, limitations (cross-sectional data, self-reported answers, US only, survey design), future work, ethics (career-advice bias, demographic fairness, privacy). Harvard references: NCSES dataset, scikit-learn, Breiman 2001, Friedman 2001, the 2026 KBS paper, Payseno 2018, lecture notes. Add the repo and app links.
-- [ ] **T31: Build the .docx** with `make report` (pipeline ready since 30 Nov). `Add report draft`
+- [x] **T28: Draft A Introduction + B EDA** in `report/1-introduction.md` + `report/2-eda.md`: the business case (the student's own career dilemma → a general question), dataset origin, licence, survey design; EDA with figures and justifications.
+- [x] **T29: Draft C Preparation + D Modelling.** D is 17 marks: for each algorithm, how it works, its assumptions/biases, why it fits; every hyperparameter + grid; why these metrics; the comparison tables; the final model rationale.
+- [x] **T30: Draft E Conclusion + references.** Findings, interpretation, limitations (cross-sectional data, self-reported answers, US only, survey design), future work, ethics (career-advice bias, demographic fairness, privacy). Harvard references: NCSES dataset, scikit-learn, Breiman 2001, Friedman 2001, the 2026 KBS paper, Payseno 2018, lecture notes. Add the repo and app links.
+- [x] **T31: Build the .docx** with `make report` (pipeline ready since 30 Nov). `Add report draft`
 - [ ] **T32 👤: Word check.** `make report` already produces the cover (ID, module, marker), Arial 12 single-spaced A4, ID header, page numbers and TOC. In Word: Ctrl+A → F9, check layout and figures, confirm **no name anywhere**. Export PDF + docx.
 
 ## Phase 8: Polish and submit (Fri 4 Dec)
 
-- [ ] **T33: Final reproducibility pass.** Fresh `uv sync`, re-execute the notebook from a clean kernel, re-export `requirements.txt`, and finish the README (setup via uv **and** pip, how to run the notebook and app, live link, structure). `Finalise README and reproducibility`
-- [ ] **T34: Build the zip.** `MLDA.CW1.<ID>.zip` (no leading zeros) = report + `cw1.ipynb` + dataset zip + `src/` + `requirements.txt` (so the notebook can run). ⚠ Check the intranet upload size limit (the dataset zip alone is 64 MB). If it's too big, ship a trimmed CSV of the used columns instead.
-- [ ] **T35: Viva cheat sheet.** One page: the pipeline in 5 steps, why each model, each hyperparameter, why these metrics, the key numbers, limitations, likely questions + answers.
+- [x] **T33: Final reproducibility pass.** Fresh `uv sync`, re-execute the notebook from a clean kernel, re-export `requirements.txt`, and finish the README (setup via uv **and** pip, how to run the notebook and app, live link, structure). `Finalise README and reproducibility`
+- [x] **T34: Build the zip.** `MLDA.CW1.<ID>.zip` (no leading zeros) = report + `cw1.ipynb` + dataset zip + `src/` + `requirements.txt` (so the notebook can run). ⚠ Check the intranet upload size limit (the dataset zip alone is 64 MB). If it's too big, ship a trimmed CSV of the used columns instead.
+- [x] **T35: Viva cheat sheet.** One page: the pipeline in 5 steps, why each model, each hyperparameter, why these metrics, the key numbers, limitations, likely questions + answers.
 - [ ] **T36 👤: Submit.** Anti-plagiarism check, upload to intranet.wiut.uz, confirm the app link still works.

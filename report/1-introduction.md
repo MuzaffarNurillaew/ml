@@ -22,7 +22,7 @@ The **National Survey of College Graduates (NSCG) 2023** follows people living i
 2. **What drives job satisfaction?** A supervised **binary classification** task: is the person *very satisfied* with their job (43.9% of workers say yes, so the classes are only mildly imbalanced)?
 3. **Do the drivers differ between careers?** We compare six careers (computing, business, teaching, science, medicine and other) built from the survey's official occupation codes, with computing, business and teaching as the central contrast.
 
-Most features are categorical survey answers (occupation, degree field, employer sector) plus a few numbers (age, hours per week), which suits both a linear baseline and tree-based ensembles. We compare at least three algorithms per task, tune them with cross-validation and judge them on a held-out test set. The answers can help students, career advisers and universities set expectations for each path beyond the average salary.
+Most features are categorical survey answers (occupation, degree field, employer sector) plus a few numbers (age, hours per week), which suits both a linear baseline and tree-based ensembles. We compare at least three algorithms per task, tune them with cross-validation and judge them on a held-out test set. The answers can help students, career advisers and universities set expectations for each path beyond the average salary. Earlier machine-learning work on the NSCG predicts the salary of recent graduates only (Agarwal et al., 2026); we add satisfaction as a second target and compare the drivers of both across careers.
 
 ## A4. Source and licence
 
