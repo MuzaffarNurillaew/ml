@@ -21,7 +21,7 @@ SECTIONS := report/1-introduction.md \
 PANDOC    = $(shell uv run python -c "import pypandoc; print(pypandoc.get_pandoc_path())")
 REFERENCE := $(BUILD)/reference.docx
 
-.PHONY: help setup lock requirements data columns metadata occupations clean-data notebook evaluate check app docker report zip clean
+.PHONY: help setup lock requirements data columns metadata occupations clean-data notebook evaluate check check-app app docker report zip clean
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-14s %s\n", $$1, $$2}'
@@ -67,6 +67,9 @@ check: ## Fast check: notebooks executed without errors, no placeholders, report
 
 app: ## Run the Streamlit app locally
 	uv run streamlit run app/Home.py
+
+check-app: ## Open every Streamlit page headlessly and fail on any exception
+	uv run python scripts/check_app.py
 
 docker: ## Build and run the app in Docker on :8501
 	docker build -t mlda-cw1 .

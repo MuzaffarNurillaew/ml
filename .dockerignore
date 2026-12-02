@@ -1,0 +1,9 @@
+.venv
+.git
+resources
+build
+data/college_grads_2023.zip
+data/nscg.csv
+data/pcg23Public/epcg23.csv
+data/pcg23Public/epcg23.sas7bdat
+data/pcg23Public/EPCG23.DAT

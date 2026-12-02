@@ -57,11 +57,11 @@ Deadline **Fri 4 Dec 2026**. Plan: Mon 30 Nov setup + data + EDA · Tue 1 Dec pr
 
 ## Phase 6: Streamlit app (Wed 2 Dec) [Deployment 10]
 
-- [ ] **T21: Home + Data Exploration page.** Project summary, career filter, histograms, correlation heatmap. `st.cache_data`.
-- [ ] **T22: Preprocessing page.** Toggles for imputation / scaling / outlier capping / log target, with before/after statistics and plots.
-- [ ] **T23: Training page.** Pick a target + model + hyperparameter sliders, train on a sample, show the CV score.
-- [ ] **T24: Evaluation dashboard.** Metrics tables, ROC / residual plots, model comparison, per-career importance (from `models/`).
-- [ ] **T25: Predict page.** Form (career, degree, age, hours, sector, …) → predicted salary + probability of being very satisfied.
+- [x] **T21: Home + Data Exploration page.** Project summary, career filter, histograms, correlation heatmap. `st.cache_data`.
+- [x] **T22: Preprocessing page.** Toggles for imputation / scaling / outlier capping / log target, with before/after statistics and plots.
+- [x] **T23: Training page.** Pick a target + model + hyperparameter sliders, train on a sample, show the CV score.
+- [x] **T24: Evaluation dashboard.** Metrics tables, ROC / residual plots, model comparison, per-career importance (from `models/`).
+- [x] **T25: Predict page.** Form (career, degree, age, hours, sector, …) → predicted salary + probability of being very satisfied.
 - [ ] **T26: Local test + Dockerfile.** `uv run streamlit run app/Home.py` loads every page without errors, and a minimal `Dockerfile` builds.
   `Add multi-page Streamlit app and Dockerfile`
 - [ ] **T27 👤: Deploy.** The student logs in to Streamlit Community Cloud and deploys `app/Home.py` from the repo. Claude checks the live link and adds it to the README.
