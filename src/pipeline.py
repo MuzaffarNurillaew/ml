@@ -13,6 +13,11 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from sklearn.compose import ColumnTransformer
+from sklearn.impute import SimpleImputer
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = ROOT / "data"
@@ -145,6 +150,70 @@ def add_career(df: pd.DataFrame) -> pd.DataFrame:
     df = df.copy()
     df["career"] = df["occupation"].map(career_of)
     return df
+
+
+def add_features(df: pd.DataFrame) -> pd.DataFrame:
+    """Add the derived columns and turn the two ordered answers into numbers (steps 2.9 to 2.11 of the Preparation notebook)."""
+    df = df.copy()
+    df["years_since_degree"] = SURVEY_YEAR - df["degree_year"]
+    df["years_in_job"] = SURVEY_YEAR - df["job_start_year"]
+    df["hours_per_year"] = df["hours_per_week"] * df["weeks_per_year"]
+    df["very_satisfied"] = (df["job_satisfaction"] == "1").astype(int)
+    # Ordered codes: employer_size 1 (10 or fewer employees) to 8 (25000+), degree_job_match 1 (closely related) to 3 (not related)
+    df["employer_size"] = df["employer_size"].astype(int)
+    df["degree_job_match"] = df["degree_job_match"].astype(int)
+    return df
+
+
+def prepare() -> pd.DataFrame:
+    """The modelling table: load, convert, add occupation group and career, clean, add features."""
+    df = skip_to_nan(load_data())
+    df = to_numeric(df)
+    df = add_occupation_group(df)
+    df = add_career(df)
+    df = clean(df)
+    return add_features(df)
+
+
+NUMERIC_FEATURES = ["age", "hours_per_week", "weeks_per_year", "hours_per_year",
+                    "years_since_degree", "years_in_job", "employer_size", "degree_job_match"]
+CATEGORICAL_FEATURES = ["career", "occupation_group", "industry", "employer_sector", "employer_region",
+                        "new_business", "federal_funding", "supervises_others", "remote_work",
+                        "health_insurance", "pension_plan", "profit_sharing", "paid_leave",
+                        "main_activity", "main_activity_group", "degree_level", "degree_field",
+                        "sex", "marital_status", "children_at_home", "race_ethnicity",
+                        "born_in_us", "us_citizen"]
+
+
+def features_for(task: str) -> list[str]:
+    """Feature columns of a task: "regression" (predict log_salary) or "classification" (predict very_satisfied).
+    The satisfaction model may also use the salary; the salary model of course may not."""
+    if task == "regression":
+        return NUMERIC_FEATURES + CATEGORICAL_FEATURES
+    return NUMERIC_FEATURES + CATEGORICAL_FEATURES + ["log_salary"]
+
+
+def build_preprocessor(numeric: list[str], categorical: list[str]) -> ColumnTransformer:
+    """Impute and scale the numbers, impute and one-hot encode the categories.
+    Put it inside a Pipeline with the model, so it is fitted on training rows only."""
+    numeric_steps = Pipeline([
+        ("impute", SimpleImputer(strategy="median")),
+        ("scale", StandardScaler()),
+    ])
+    categorical_steps = Pipeline([
+        ("impute", SimpleImputer(strategy="most_frequent")),
+        # min_frequency: rare categories share one "infrequent" column; sparse_output=False because
+        # HistGradientBoosting does not accept sparse input
+        ("onehot", OneHotEncoder(handle_unknown="ignore", min_frequency=200, sparse_output=False)),
+    ])
+    return ColumnTransformer([("numeric", numeric_steps, numeric), ("categorical", categorical_steps, categorical)])
+
+
+def split_data(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """80 / 20 split into train and test, stratified on career and very_satisfied together.
+    Both parts keep the weight column (not a feature: used as sample_weight in the next stages)."""
+    strata = df["career"] + "_" + df["very_satisfied"].astype(str)
+    return train_test_split(df, test_size=0.2, random_state=RANDOM_STATE, stratify=strata)
 
 
 def download_data() -> None:

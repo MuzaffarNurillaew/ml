@@ -21,7 +21,7 @@ SECTIONS := report/1-introduction.md \
 PANDOC    = $(shell uv run python -c "import pypandoc; print(pypandoc.get_pandoc_path())")
 REFERENCE := $(BUILD)/reference.docx
 
-.PHONY: help setup lock requirements data columns metadata occupations notebook app docker report zip clean
+.PHONY: help setup lock requirements data columns metadata occupations clean-data notebook app docker report zip clean
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-14s %s\n", $$1, $$2}'
@@ -47,6 +47,9 @@ metadata: ## Read the Excel data dictionary -> data/metadata.csv
 
 occupations: ## Extract official occupation codes + labels from the codebook -> data/occupations.csv
 	uv run python scripts/extract_occupations.py
+
+clean-data: ## Save the modelling table data/clean.csv + data/prep_summary.json (read by the app)
+	uv run python scripts/save_clean.py
 
 $(DATA_ZIP):
 	mkdir -p data

@@ -14,3 +14,5 @@ Files: `app/Home.py`, `app/common.py` (cached loading, relative paths), `app/pag
 **Also**: a minimal `Dockerfile` (`python:3.12-slim`, install `requirements.txt`, `streamlit run app/Home.py`); `make docker`; `scripts/check_app.py` + `make check-app`, which opens every page with `streamlit.testing.v1.AppTest` and fails on any exception.
 
 **Accept when:** `make check-app` passes; the app starts with `make app` on a machine without `data/nscg.csv` or the survey zip; no page takes more than a few seconds to load; the Predict page returns a salary and a probability for the default inputs.
+
+**Reading the data.** `data/clean.csv` must be read with `dtype=str` for the categorical columns (`CATEGORICAL_FEATURES` in `src/pipeline.py`), or codes such as `employer_region` "09" turn into 9 and no longer match the saved pipelines.
