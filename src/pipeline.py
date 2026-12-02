@@ -11,6 +11,7 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,6 +22,7 @@ RAW_CSV_PATH = DATA_DIR / "pcg23Public" / "epcg23.csv"
 DATA_PATH = DATA_DIR / "nscg.csv"
 
 RANDOM_STATE = 42
+SURVEY_YEAR = 2023  # reference week: 1 February 2023
 
 # Our names for the selected columns, by topic. What each survey column means: data/metadata.csv.
 _NAMES = pd.read_csv(DATA_DIR / "column_names.csv", dtype=str)
@@ -65,6 +67,34 @@ def value_labels(name: str) -> dict[str, str]:
 
     survey_column = _NAMES.set_index("name").at[name, "column"]
     return load_value_labels()[survey_column]
+
+
+def keep_employed(df: pd.DataFrame) -> pd.DataFrame:
+    """Keep respondents with a job: only they have a salary and a satisfaction answer."""
+    return df[df["salary"].notna()]
+
+
+MIN_SALARY = 1000  # below this a year of paid work is implausible (step 2.5 of notebooks/Preparation.ipynb)
+MISSING_AS_UNKNOWN = ["industry", "federal_funding"]  # the only columns with gaps among employed graduates
+
+
+def drop_low_salary(df: pd.DataFrame) -> pd.DataFrame:
+    """Remove salaries below MIN_SALARY (this includes the zeros)."""
+    return df[df["salary"] >= MIN_SALARY]
+
+
+def clean(df: pd.DataFrame) -> pd.DataFrame:
+    """Employed graduates only, no duplicates, no implausible salaries, no gaps, plus log_salary
+    (steps 2.2 to 2.7 of notebooks/Preparation.ipynb)."""
+    df = keep_employed(df)
+    df = df.drop_duplicates()
+    df = drop_low_salary(df)
+    df = df.copy()
+    for column in MISSING_AS_UNKNOWN:
+        df[column] = df[column].fillna("unknown")  # a constant, so nothing is learned from the data
+    assert not df.isna().any().any(), "gaps left after cleaning"
+    df["log_salary"] = np.log(df["salary"])
+    return df
 
 
 def occupation_labels() -> dict[str, str]:

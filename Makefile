@@ -5,7 +5,8 @@ ID       := 17920
 ZIP      := MLDA.CW1.$(ID).zip
 DATA_URL := https://ncses.nsf.gov/822/assets/0/files/college_grads_2023.zip
 DATA_ZIP := data/college_grads_2023.zip
-NB       := notebooks/cw1
+# Stage notebooks, run in this order (each also runs alone). Add notebooks/Models when it exists.
+NOTEBOOKS := notebooks/EDA notebooks/Preparation
 BUILD    := build
 
 # Report sections, in order. Pandoc concatenates them itself.
@@ -20,7 +21,7 @@ SECTIONS := report/1-introduction.md \
 PANDOC    = $(shell uv run python -c "import pypandoc; print(pypandoc.get_pandoc_path())")
 REFERENCE := $(BUILD)/reference.docx
 
-.PHONY: help setup lock requirements data columns metadata occupations notebook nb-build nb-run app docker report zip clean
+.PHONY: help setup lock requirements data columns metadata occupations notebook app docker report zip clean
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-14s %s\n", $$1, $$2}'
@@ -51,13 +52,8 @@ $(DATA_ZIP):
 	mkdir -p data
 	until curl -L -C - -y 30 -Y 1000 -o $@ $(DATA_URL); do echo "retrying..."; sleep 2; done
 
-nb-build: ## Convert notebooks/cw1.py (jupytext) -> cw1.ipynb
-	uv run jupytext --to ipynb $(NB).py
-
-nb-run: ## Execute cw1.ipynb in place from a fresh kernel
-	uv run jupyter nbconvert --to notebook --execute --inplace $(NB).ipynb
-
-notebook: nb-build nb-run ## Build and execute the notebook
+notebook: ## Execute every stage notebook in place, in order, from a fresh kernel
+	for nb in $(NOTEBOOKS); do uv run jupyter nbconvert --to notebook --execute --inplace $$nb.ipynb || exit 1; done
 
 app: ## Run the Streamlit app locally
 	uv run streamlit run app/Home.py
@@ -82,7 +78,7 @@ $(BUILD)/report.docx: Makefile $(METADATA) $(SECTIONS) $(REFERENCE) $(wildcard r
 
 zip: ## Build the submission zip MLDA.CW1.17920.zip
 	rm -f $(ZIP)
-	zip -r $(ZIP) $(BUILD)/report.docx $(NB).ipynb $(DATA_ZIP) src requirements.txt pyproject.toml uv.lock -x '*__pycache__*'
+	zip -r $(ZIP) $(BUILD)/report.docx $(addsuffix .ipynb,$(NOTEBOOKS)) $(DATA_ZIP) src requirements.txt pyproject.toml uv.lock -x '*__pycache__*'
 
 clean: ## Remove caches and build outputs
 	find . -name __pycache__ -not -path "./.venv/*" -exec rm -rf {} +

@@ -34,7 +34,7 @@ pip install -r requirements.txt
 
 | Command         | What it does                                    |
 |-----------------|-------------------------------------------------|
-| `make notebook` | build and execute `notebooks/cw1.ipynb`         |
+| `make notebook` | run the stage notebooks (EDA, Preparation, ...) |
 | `make app`      | run the Streamlit app locally                   |
 | `make docker`   | run the app in Docker                           |
 | `make report`   | combine `report/*.md` into `build/report.docx` |
@@ -47,7 +47,7 @@ Live app: _TBD_
 
 ```
 data/        dataset (downloaded) + codebook
-notebooks/       cw1.py (jupytext source) -> cw1.ipynb
+notebooks/       one notebook per stage: EDA, Preparation, Models
 src/             shared pipeline code (loading, cleaning, models)
 models/          saved fitted pipelines + metrics.json
 app/             Streamlit multi-page app

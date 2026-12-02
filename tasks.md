@@ -34,7 +34,7 @@ Deadline **Fri 4 Dec 2026**. Plan: Mon 30 Nov setup + data + EDA · Tue 1 Dec pr
 
 ## Phase 3: Data preparation (Tue 1 Dec) [Prep 10, report C]
 
-- [ ] **T10: Correct error data.** Convert the skip codes (`L`, 9999998, 96/98) to NaN, convert types, remove duplicates, and flag impossible values (salary 0 for full-time workers, hours > 100, age outside working range). Show before/after counts and one concrete example.
+- [x] **T10: Correct error data.** Convert the skip codes (`L`, 9999998, 96/98) to NaN, convert types, remove duplicates, and flag impossible values (salary 0 for full-time workers, hours > 100, age outside working range). Show before/after counts and one concrete example.
 - [ ] **T11: Missing values and outliers.** Decide imputation per column (median for numeric, most-frequent for categorical, inside the pipeline), cap or remove extreme salaries using IQR / the 1st–99th percentiles, and log-transform the salary target. Justify each choice.
 - [ ] **T12: Feature engineering.** `CAREER` (programming / business / teaching / other), years since highest degree, degree–job match (`OCEDRLP`), full-time flag, plus one or two more that EDA motivated.
 - [ ] **T13: Preprocessor + split.** A `ColumnTransformer` (impute + `StandardScaler` for numeric, impute + `OneHotEncoder` for categorical) in `src/pipeline.py`, and an 80/20 train/test split (stratified on JOBSATIS × CAREER) carrying `WTSURVY` weights.
