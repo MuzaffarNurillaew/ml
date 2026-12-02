@@ -7,6 +7,7 @@ Everything after loading uses these names only.
 
 import subprocess
 import sys
+import time
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -14,10 +15,17 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from sklearn.compose import ColumnTransformer
+from sklearn.dummy import DummyClassifier, DummyRegressor
+from sklearn.ensemble import (HistGradientBoostingClassifier, HistGradientBoostingRegressor,
+                              RandomForestClassifier, RandomForestRegressor)
 from sklearn.impute import SimpleImputer
-from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression, Ridge
+from sklearn.model_selection import GridSearchCV, KFold, StratifiedKFold, train_test_split
+from sklearn.neighbors import KNeighborsClassifier, KNeighborsRegressor
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from sklearn.svm import SVC, SVR
+from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = ROOT / "data"
@@ -214,6 +222,79 @@ def split_data(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     Both parts keep the weight column (not a feature: used as sample_weight in the next stages)."""
     strata = df["career"] + "_" + df["very_satisfied"].astype(str)
     return train_test_split(df, test_size=0.2, random_state=RANDOM_STATE, stratify=strata)
+
+
+TARGET = {"regression": "log_salary", "classification": "very_satisfied"}
+SCORING = {"regression": "neg_root_mean_squared_error", "classification": "roc_auc"}
+SUBSAMPLE = 10_000  # KNN and SVM are slow on 63,000 rows, so they use this many training rows
+
+
+def model_columns(task: str) -> list[str]:
+    """Columns the models of a task read: features_for(task), plus salary_residual for classification
+    (the residual is added to train and test by notebooks/Models.ipynb)."""
+    if task == "regression":
+        return features_for(task)
+    return features_for(task) + ["salary_residual"]
+
+
+def make_models(task: str) -> dict:
+    """The seven models of a task as {name: (pipeline, param_grid)}. Every pipeline is the preprocessor
+    plus one estimator, so the preprocessing is fitted inside each cross-validation fold."""
+    if task == "regression":
+        models = {
+            "baseline": (DummyRegressor(strategy="median"), {}),
+            "linear": (Ridge(), {"model__alpha": [0.1, 1, 10, 100]}),
+            "knn": (KNeighborsRegressor(), {"model__n_neighbors": [5, 15, 40]}),
+            "svm": (SVR(kernel="rbf"), {"model__C": [0.1, 1, 10]}),
+            "tree": (DecisionTreeRegressor(random_state=RANDOM_STATE),
+                     {"model__max_depth": [5, 8, 12], "model__min_samples_leaf": [20, 50]}),
+            "forest": (RandomForestRegressor(n_estimators=100, random_state=RANDOM_STATE),
+                       {"model__max_depth": [8, 12], "model__min_samples_leaf": [5, 20]}),
+            "boosting": (HistGradientBoostingRegressor(random_state=RANDOM_STATE),
+                         {"model__learning_rate": [0.05, 0.1], "model__max_depth": [3, 6], "model__max_iter": [100, 300]}),
+        }
+    else:
+        models = {
+            "baseline": (DummyClassifier(strategy="prior"), {}),
+            "linear": (LogisticRegression(max_iter=1000), {"model__C": [0.01, 0.1, 1, 10]}),
+            "knn": (KNeighborsClassifier(), {"model__n_neighbors": [5, 15, 40]}),
+            "svm": (SVC(kernel="rbf"), {"model__C": [0.1, 1, 10]}),
+            "tree": (DecisionTreeClassifier(random_state=RANDOM_STATE),
+                     {"model__max_depth": [5, 8, 12], "model__min_samples_leaf": [20, 50]}),
+            "forest": (RandomForestClassifier(n_estimators=100, random_state=RANDOM_STATE),
+                       {"model__max_depth": [8, 12], "model__min_samples_leaf": [5, 20]}),
+            "boosting": (HistGradientBoostingClassifier(random_state=RANDOM_STATE),
+                         {"model__learning_rate": [0.05, 0.1], "model__max_depth": [3, 6], "model__max_iter": [100, 300]}),
+        }
+    columns = model_columns(task)
+    numeric = [c for c in columns if c not in CATEGORICAL_FEATURES]
+    pipelines = {}
+    for name, (estimator, grid) in models.items():
+        preprocessor = build_preprocessor(numeric, CATEGORICAL_FEATURES)
+        pipelines[name] = (Pipeline([("prep", preprocessor), ("model", estimator)]), grid)
+    return pipelines
+
+
+def tune_models(task: str, train: pd.DataFrame, weights: pd.Series) -> dict:
+    """GridSearchCV (3 folds) for every model of a task, on train only. Returns {name: fitted search}.
+    weights are the survey weights, passed to every model that accepts sample_weight (not KNN).
+    KNN and SVM use a fixed random subsample of train; the CV score is unweighted."""
+    columns = model_columns(task)
+    if task == "regression":
+        cv = KFold(n_splits=3, shuffle=True, random_state=RANDOM_STATE)
+    else:
+        cv = StratifiedKFold(n_splits=3, shuffle=True, random_state=RANDOM_STATE)
+    subsample = train.sample(SUBSAMPLE, random_state=RANDOM_STATE)
+    searches = {}
+    for name, (pipeline, grid) in make_models(task).items():
+        data = subsample if name in ["knn", "svm"] else train
+        fit_params = {} if name == "knn" else {"model__sample_weight": weights[data.index]}
+        search = GridSearchCV(pipeline, grid, scoring=SCORING[task], cv=cv, n_jobs=-1)  # n_jobs on this level only
+        start = time.time()
+        search.fit(data[columns], data[TARGET[task]], **fit_params)
+        print(f"{task} {name}: {time.time() - start:.0f} s")
+        searches[name] = search
+    return searches
 
 
 def download_data() -> None:

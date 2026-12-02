@@ -5,8 +5,8 @@ ID       := 17920
 ZIP      := MLDA.CW1.$(ID).zip
 DATA_URL := https://ncses.nsf.gov/822/assets/0/files/college_grads_2023.zip
 DATA_ZIP := data/college_grads_2023.zip
-# Stage notebooks, run in this order (each also runs alone). Add notebooks/Models when it exists.
-NOTEBOOKS := notebooks/EDA notebooks/Preparation
+# Stage notebooks, run in this order (each also runs alone).
+NOTEBOOKS := notebooks/EDA notebooks/Preparation notebooks/Models
 BUILD    := build
 
 # Report sections, in order. Pandoc concatenates them itself.

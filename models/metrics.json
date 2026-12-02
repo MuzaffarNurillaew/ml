@@ -1,0 +1,110 @@
+{
+  "kish effective sample size": 9005.982123087868,
+  "knn and svm training rows": 10000,
+  "regression": {
+    "baseline": {
+      "cv_score": -0.7916641164644291,
+      "cv_std": 0.004571180251500002,
+      "best_params": {}
+    },
+    "linear": {
+      "cv_score": -0.5255911610624333,
+      "cv_std": 0.0012923339106269834,
+      "best_params": {
+        "model__alpha": 100
+      }
+    },
+    "knn": {
+      "cv_score": -0.5282084943899181,
+      "cv_std": 0.016769661498142272,
+      "best_params": {
+        "model__n_neighbors": 15
+      }
+    },
+    "svm": {
+      "cv_score": -0.5092564332470212,
+      "cv_std": 0.012288496207393857,
+      "best_params": {
+        "model__C": 1
+      }
+    },
+    "tree": {
+      "cv_score": -0.5846469477602291,
+      "cv_std": 0.004477118430360697,
+      "best_params": {
+        "model__max_depth": 12,
+        "model__min_samples_leaf": 50
+      }
+    },
+    "forest": {
+      "cv_score": -0.5259754065385432,
+      "cv_std": 0.005567464330680071,
+      "best_params": {
+        "model__max_depth": 12,
+        "model__min_samples_leaf": 5
+      }
+    },
+    "boosting": {
+      "cv_score": -0.49370273722147556,
+      "cv_std": 0.0024508801071472246,
+      "best_params": {
+        "model__learning_rate": 0.05,
+        "model__max_depth": 6,
+        "model__max_iter": 300
+      }
+    }
+  },
+  "classification": {
+    "baseline": {
+      "cv_score": 0.5,
+      "cv_std": 0.0,
+      "best_params": {}
+    },
+    "linear": {
+      "cv_score": 0.6428406471866581,
+      "cv_std": 0.003699402564860672,
+      "best_params": {
+        "model__C": 0.01
+      }
+    },
+    "knn": {
+      "cv_score": 0.6094356449401486,
+      "cv_std": 0.007665272133815459,
+      "best_params": {
+        "model__n_neighbors": 40
+      }
+    },
+    "svm": {
+      "cv_score": 0.6165150794972982,
+      "cv_std": 0.012465225859131077,
+      "best_params": {
+        "model__C": 0.1
+      }
+    },
+    "tree": {
+      "cv_score": 0.605947785136162,
+      "cv_std": 0.002664239320922889,
+      "best_params": {
+        "model__max_depth": 5,
+        "model__min_samples_leaf": 50
+      }
+    },
+    "forest": {
+      "cv_score": 0.6513735334521185,
+      "cv_std": 0.004020921446755788,
+      "best_params": {
+        "model__max_depth": 12,
+        "model__min_samples_leaf": 20
+      }
+    },
+    "boosting": {
+      "cv_score": 0.6468564531762863,
+      "cv_std": 0.002951166440165752,
+      "best_params": {
+        "model__learning_rate": 0.05,
+        "model__max_depth": 3,
+        "model__max_iter": 300
+      }
+    }
+  }
+}

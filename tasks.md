@@ -42,9 +42,9 @@ Deadline **Fri 4 Dec 2026**. Plan: Mon 30 Nov setup + data + EDA · Tue 1 Dec pr
 
 ## Phase 4: Model training (Tue 1 Dec) [Training 10, report D]
 
-- [ ] **T14: Salary regression.** Linear Regression (Ridge), Decision Tree, Random Forest, Gradient Boosting (`HistGradientBoostingRegressor`), each with a small `GridSearchCV` (5-fold). Pass `sample_weight` where the model supports it. If tuning is slow, tune on a 20k subsample and refit on the full training set.
-- [ ] **T15: Satisfaction classification.** Logistic Regression, KNN, Random Forest, Gradient Boosting with `GridSearchCV` (stratified 5-fold, scoring = ROC-AUC). Add the "salary residual" feature (over/under-paid vs the model), computed with `cross_val_predict` on the training set only to avoid leakage. Exclude the `SAT*`/`FAC*` columns.
-- [ ] **T16: Save the models.** Save the best pipelines to `models/*.joblib` and the CV results + best hyperparameters to `models/metrics.json`. Explain every tuned hyperparameter in one line.
+- [x] **T14: Salary regression.** Linear Regression (Ridge), Decision Tree, Random Forest, Gradient Boosting (`HistGradientBoostingRegressor`), each with a small `GridSearchCV` (5-fold). Pass `sample_weight` where the model supports it. If tuning is slow, tune on a 20k subsample and refit on the full training set.
+- [x] **T15: Satisfaction classification.** Logistic Regression, KNN, Random Forest, Gradient Boosting with `GridSearchCV` (stratified 5-fold, scoring = ROC-AUC). Add the "salary residual" feature (over/under-paid vs the model), computed with `cross_val_predict` on the training set only to avoid leakage. Exclude the `SAT*`/`FAC*` columns.
+- [x] **T16: Save the models.** Save the best pipelines to `models/*.joblib` and the CV results + best hyperparameters to `models/metrics.json`. Explain every tuned hyperparameter in one line.
   Done when: the notebook runs end to end in reasonable time (< ~15 min). `Train and tune regression and classification models`
 
 ## Phase 5: Evaluation (Wed 2 Dec) [Evaluation 10, report D]
