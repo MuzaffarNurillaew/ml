@@ -231,7 +231,9 @@ data/nscg.csv
 
 # Editor / local-only
 .vscode/
-docs/codemie/
+docs/
 resources/
 report/*.docx
 MLDA.CW1.*.zip
+CLAUDE.md
+.claude/

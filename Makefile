@@ -21,7 +21,7 @@ SECTIONS := report/1-introduction.md \
 PANDOC    = $(shell uv run python -c "import pypandoc; print(pypandoc.get_pandoc_path())")
 REFERENCE := $(BUILD)/reference.docx
 
-.PHONY: help setup lock requirements data columns metadata occupations clean-data notebook evaluate check check-app app docker report zip all clean
+.PHONY: help setup lock requirements requirements-docker data columns metadata occupations clean-data notebook evaluate check check-app app docker report zip all clean
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-14s %s\n", $$1, $$2}'
@@ -29,12 +29,16 @@ help: ## Show this help
 setup: ## Create .venv from uv.lock (exact versions)
 	uv sync
 
-lock: ## Re-resolve uv.lock and re-export requirements.txt
+lock: ## Re-resolve uv.lock and re-export both requirements files
 	uv lock
 	$(MAKE) requirements
+	$(MAKE) requirements-docker
 
-requirements: ## Export requirements.txt from uv.lock (for pip users)
+requirements: ## Export requirements.txt from uv.lock (for pip users; includes the notebook group)
 	uv export --no-hashes --no-dev -o requirements.txt
+
+requirements-docker: ## Export requirements-docker.txt: app runtime only, no Jupyter (keeps the image small)
+	uv export --no-hashes --no-dev --no-group notebook -o requirements-docker.txt
 
 data: $(DATA_ZIP) ## Download + unzip the NSCG 2023 dataset (64 MB; NSF server is slow, so retry/resume)
 	cd data && unzip -n college_grads_2023.zip

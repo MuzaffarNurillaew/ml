@@ -27,8 +27,8 @@ st.header("Log transform of salary")
 log = st.toggle("Apply the log transform", value=True)
 values = df["log_salary"] if log else df["salary"]
 fig, ax = plt.subplots(figsize=(8, 3.5))
-ax.hist(values, bins=80)
-ax.set_xlabel("log salary" if log else "salary ($)")
+ax.hist(values / 1000 if not log else values, bins=80)
+ax.set_xlabel("log salary" if log else "salary ($ thousands)")
 st.pyplot(fig)
 st.write({"skew": round(values.skew(), 2), "mean": round(values.mean(), 2), "median": round(values.median(), 2)})
 

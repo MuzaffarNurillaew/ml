@@ -5,12 +5,11 @@ description = "MLDA CW1: what drives pay and job satisfaction for programming, b
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    # Runtime deps: what the app (app/, src/) actually imports, kept separate from the
+    # notebook-only group below so the Docker image doesn't carry Jupyter.
     "joblib>=1.6.0",
-    "jupyter>=1.1.1",
-    "jupytext>=1.19.7",
     "matplotlib>=3.11.2",
     "numpy>=2.5.5",
-    "openpyxl>=3.1.5",
     "pandas>=3.1.1",
     "scikit-learn>=1.9.1",
     "seaborn>=0.13.2",
@@ -22,3 +21,12 @@ dev = [
     "pypandoc-binary>=1.17",
     "python-docx>=1.2.0",
 ]
+notebook = [
+    # Needed to build/run the notebooks (make notebook, make columns, make metadata), not by the app.
+    "jupyter>=1.1.1",
+    "jupytext>=1.19.7",
+    "openpyxl>=3.1.5",
+]
+
+[tool.uv]
+default-groups = ["dev", "notebook"]  # `uv sync` still installs everything for local dev

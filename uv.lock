@@ -1592,11 +1592,8 @@ version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
     { name = "joblib" },
-    { name = "jupyter" },
-    { name = "jupytext" },
     { name = "matplotlib" },
     { name = "numpy" },
-    { name = "openpyxl" },
     { name = "pandas" },
     { name = "scikit-learn" },
     { name = "seaborn" },
@@ -1608,15 +1605,17 @@ dev = [
     { name = "pypandoc-binary" },
     { name = "python-docx" },
 ]
+notebook = [
+    { name = "jupyter" },
+    { name = "jupytext" },
+    { name = "openpyxl" },
+]
 
 [package.metadata]
 requires-dist = [
     { name = "joblib", specifier = ">=1.6.0" },
-    { name = "jupyter", specifier = ">=1.1.1" },
-    { name = "jupytext", specifier = ">=1.19.7" },
     { name = "matplotlib", specifier = ">=3.11.2" },
     { name = "numpy", specifier = ">=2.5.5" },
-    { name = "openpyxl", specifier = ">=3.1.5" },
     { name = "pandas", specifier = ">=3.1.1" },
     { name = "scikit-learn", specifier = ">=1.9.1" },
     { name = "seaborn", specifier = ">=0.13.2" },
@@ -1627,6 +1626,11 @@ requires-dist = [
 dev = [
     { name = "pypandoc-binary", specifier = ">=1.17" },
     { name = "python-docx", specifier = ">=1.2.0" },
+]
+notebook = [
+    { name = "jupyter", specifier = ">=1.1.1" },
+    { name = "jupytext", specifier = ">=1.19.7" },
+    { name = "openpyxl", specifier = ">=3.1.5" },
 ]
 
 [[package]]
