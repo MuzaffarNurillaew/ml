@@ -36,7 +36,7 @@ pip install -r requirements.txt
 
 | Command         | What it does                                    |
 |-----------------|-------------------------------------------------|
-| `make notebook` | run the four notebooks in order (EDA, Preparation, Models ~9 min, Evaluation ~3 min) |
+| `make notebook` | run the four notebooks in order (see below) |
 | `make evaluate` | re-run only the evaluation notebook (loads the saved models) |
 | `make check`    | check notebooks are executed, no placeholders, report figures exist |
 | `make check-app`| open every app page headlessly and fail on errors |
@@ -47,9 +47,36 @@ pip install -r requirements.txt
 | `make lock`     | update `uv.lock` and re-export `requirements.txt` |
 | `make help`     | list every target                               |
 
-The notebooks run in order: `EDA` (loading + EDA) → `Preparation` (cleaning, features, split) → `Models` (tuning, saves `models/`) → `Evaluation` (test set, per-career drivers). The app needs only `data/clean.csv` and `models/`, both committed, so it starts without downloading the survey.
+## Notebooks: what to read, and in what order
 
-Live app: _TBD_
+Read them in this order; each one starts from the output of the one before. The report's step numbers, such as (step 2.5), point to these cells. Every step is a short **Why** cell, the code, and a **What it shows** cell.
+
+1. **`notebooks/EDA.ipynb`: loading and exploration** (report: Exploratory Data Analysis)
+   - *1.1–1.6 Loading.* How 548 cryptic survey columns become 32 readable ones: who was asked each question (1.2), which columns leak the target (1.3), and what was kept per topic (1.4–1.5).
+   - *1.7 Missing values.* Skip codes become `NaN`; 19 columns are empty for the same 14,806 unemployed people.
+   - *1.8 Careers.* The 129 occupations are grouped into six careers.
+   - *1.9–1.15 Exploration.* Summary statistics (mean, variance, std), the two targets, the career comparison, the correlation heatmap, scatter plots and outlier boxplots.
+
+2. **`notebooks/Preparation.ipynb`: cleaning and features** (report: Data Preparation)
+   - *2.2–2.7 Cleaning.* Each step with row counts before and after. Look at 2.5, where salaries under \$1,000 turn out to be \$0.38 an hour.
+   - *2.9 New features.* `hours_per_year`, `years_since_degree`, `years_in_job`.
+   - *2.11–2.12 Split and preprocessing.* The 80/20 split and the scaling/encoding pipeline, fitted on training rows only.
+
+3. **`notebooks/Models.ipynb`: training and tuning** (report: Modelling; about 9 minutes)
+   - *3.1–3.2 Survey weights.* How they are used, and a check that cross-validation slices them correctly.
+   - *3.3 and 3.5 Tuning.* `GridSearchCV` for seven salary models and seven satisfaction models; each grid prints every setting tried.
+   - *3.4 Salary residual.* The over- or under-paid feature, computed out-of-fold.
+   - *3.6–3.7 Results.* Cross-validation summary, then the fitted pipelines saved to `models/`.
+
+4. **`notebooks/Evaluation.ipynb`: test-set results** (report: Modelling and Conclusion; about 3 minutes, loads `models/`, no refitting)
+   - *4.1–4.2 Test-set tables.* Regression and classification, with residual plots, confusion matrices and ROC curves.
+   - *4.3 Final model.* Boosting for salary, random forest for satisfaction.
+   - *4.4–4.5 Per career.* How well the models work in each career, and what drives pay and satisfaction for Computing, Business and Teaching. This is the core answer to the research question.
+   - *4.7 Key findings.*
+
+`notebooks/Evaluation.py` is the jupytext source of the last notebook. `make notebook` runs all four in order from a fresh kernel. The app needs only `data/clean.csv` and `models/`, both committed, so it starts without downloading the survey.
+
+Live app: https://00017920.streamlit.app/
 
 ## Structure
 

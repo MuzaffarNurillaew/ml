@@ -61,7 +61,7 @@ def scores_of(model, X) -> np.ndarray:
 
 
 def classification_metrics(y, predicted, scores, weight=None) -> dict:
-    """The spec's table: TPR (= recall), TNR, AUC, precision, plus accuracy and F1."""
+    """The coursework's example table: TPR (= recall), TNR, AUC, precision, plus accuracy and F1."""
     tn, fp, fn, tp = confusion_matrix(y, predicted, sample_weight=weight).ravel()
     return {
         "Accuracy": accuracy_score(y, predicted, sample_weight=weight),

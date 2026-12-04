@@ -237,3 +237,7 @@ report/*.docx
 MLDA.CW1.*.zip
 CLAUDE.md
 .claude/
+specs/
+tasks.md
+HANDOVER.md
+POSTMORTEM.md

@@ -1,7 +1,5 @@
 # References
 
-Agarwal, P. et al. (2026) 'Explainable salary forecasting for recent college graduates: a two-stage machine learning approach with uncertainty quantification', *Knowledge-Based Systems*, 351, p. 116810. Available at: https://doi.org/10.1016/j.knosys.2026.116810.
-
 Breiman, L. (2001) 'Random forests', *Machine Learning*, 45(1), pp. 5-32. Available at: https://doi.org/10.1023/A:1010933404324.
 
 Cortes, C. and Vapnik, V. (1995) 'Support-vector networks', *Machine Learning*, 20(3), pp. 273-297. Available at: https://doi.org/10.1007/BF00994018.
