@@ -58,9 +58,9 @@ Grids are small so the notebook runs in 8.5 minutes (12-minute budget). In regre
 
 ## D3. Evaluation metrics
 
-**Regression.** RMSE on `log_salary` (the tuning score) penalises large errors and treats a 10% error equally across salary levels. MAE/RMSE in dollars (after `exp`) give the error in money; R² is variation explained.
+**Regression.** RMSE on `log_salary` (the tuning score) penalises large errors and, because it is on the *log* scale, treats a 10% error the same at a \$40,000 salary as at a \$400,000 one — the right notion of error size for a quantity that spans two orders of magnitude; RMSE in raw dollars would instead be dominated by the highest earners. MAE/RMSE in dollars (after `exp`) convert that back to money so the error is interpretable, and R² is the share of the variation in log salary the features explain. The business cost of a miss is asymmetric: a graduate who trusts a \$33,000-too-high salary estimate (the final model's MAE) when comparing careers risks a worse-informed decision than one who is warned the estimate is uncertain, so the residual spread by salary band (D4) matters as much as the average error.
 
-**Classification.** ROC-AUC (threshold-free, fair at 44/56 classes) is primary: accuracy alone is misleading, since always answering "not very satisfied" already scores 56%. We also report TPR (recall), TNR, precision and F1 at the 0.5 threshold, each unweighted and survey-weighted.
+**Classification.** ROC-AUC (threshold-free, fair at 44/56 classes) is primary: it ranks a randomly chosen very-satisfied worker above a randomly chosen other one with probability equal to the score, whatever threshold a user later picks. We prefer it to accuracy, which is misleading here (always answering "not very satisfied" already scores 56%), and to balanced accuracy or PR-AUC, which fix a single threshold or treat the positive class as rare — neither problem applies at a 44/56 split. TPR (recall: the share of truly very-satisfied workers the model finds) and TNR (the share of the others it correctly rejects) matter together because a career-advice tool that is wrong in only one direction — missing satisfied workers, or wrongly reassuring dissatisfied ones — is more harmful than one with the same accuracy spread evenly; precision and F1 complete the spec's table. All classification metrics are given at the default 0.5 threshold, unweighted and survey-weighted.
 
 ## D4. Model comparison and final model
 
@@ -92,7 +92,7 @@ Grids are small so the notebook runs in 8.5 minutes (12-minute budget). In regre
 
 ![ROC curves of the seven classifiers on the test set](figures/roc_curves.png)
 
-**Final models.** By CV score (decision 5), the finals are **boosting** (salary) and **random forest** (satisfaction); the test set agrees on both. Boosting wins every regression metric and needs no subsample, unlike SVM. For satisfaction, forest and boosting tie (AUC 0.656) and logistic regression trails by only 0.008 — extra flexibility buys little against a weak signal, and most models favour TNR over TPR at 0.5 (forest misses 4,724 of 6,969 very satisfied workers). Weighted metrics are worse for every model, so high-weight graduates are harder to predict.
+**Final models.** By CV score (decision 5), the finals are **boosting** (salary) and **random forest** (satisfaction); the test set agrees on both. Boosting wins MAE, RMSE(log), R² and both weighted regression metrics, and needs no subsample, unlike SVM, whose dollar RMSE is marginally lower (\$70,426 vs. \$70,662) — a difference too small to change the choice. For satisfaction, forest and boosting tie (AUC 0.656) and logistic regression trails by only 0.008 — extra flexibility buys little against a weak signal, and most models favour TNR over TPR at 0.5 (forest misses 4,724 of 6,969 very satisfied workers). Weighted AUC is lower than unweighted for every model except logistic regression (0.651 vs. 0.648), so high-weight graduates are mostly, not universally, harder to predict.
 
 ![Final salary model: predicted against actual, and residuals](figures/regression_residuals.png)
 
